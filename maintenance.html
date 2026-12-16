@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-marketing="1">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="strongman-api-base" content="https://strongmanai-api.onrender.com/api/v1">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <title>Out of order – Strongman AI</title>
+    <link rel="icon" type="image/png" href="/assets/app-icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/app-icon-180.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/shared/theme.js"></script>
+    <link rel="stylesheet" href="/css/marketing-nav.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/cookie-consent.css">
+    <style>
+      [hidden] { display: none !important; }
+    </style>
+</head>
+<body class="auth-page" data-auth-panel="login">
+    <header class="mkt-nav" id="mkt-nav">
+      <div class="mkt-nav-inner">
+        <a class="mkt-brand" href="/">
+          <img class="mkt-brand-logo" src="/assets/logo.png" alt="" width="22" height="22" decoding="async">
+          Strongman AI
+        </a>
+      </div>
+    </header>
+
+    <main class="auth-center">
+        <div class="auth-stage">
+            <section class="auth-panel is-active" id="auth-panel-outage" role="region" aria-labelledby="outage-title">
+                <header class="auth-header">
+                    <h1 class="auth-panel-title" id="outage-title">Out of order</h1>
+                    <p class="auth-panel-desc">The app is currently out of order, please try again sometime soon!</p>
+                </header>
+
+                <form class="auth-form" id="waitlist-form" autocomplete="on">
+                    <p class="auth-field-hint">Leave your email and we’ll let you know when it’s working again.</p>
+                    <div class="login-input-group">
+                        <input type="email" id="waitlist-email" class="login-input" required placeholder=" " autocomplete="email">
+                        <label for="waitlist-email" class="login-label">
+                            Email <span class="auth-req" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <p class="login-error" id="waitlist-error" role="alert" hidden></p>
+                    <p class="auth-panel-desc auth-panel-desc--success" id="waitlist-ok" hidden>You’re on the list. We’ll email you when we’re back.</p>
+                    <button class="login-btn login-btn--cta" id="waitlist-submit" type="submit">
+                        <span class="login-btn-label">Notify me</span>
+                        <span class="login-btn-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <a class="auth-privacy" href="/legal#privacy">See our privacy policies and how your data is managed</a>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="/shared/api.js"></script>
+    <script src="/js/maintenance.js"></script>
+    <script src="/shared/marketing-nav.js"></script>
+    <script src="/shared/cookie-consent.js"></script>
+</body>
+</html>

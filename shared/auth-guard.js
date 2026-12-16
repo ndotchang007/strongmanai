@@ -1,6 +1,6 @@
 /**
  * Requires a logged-in user (session cookie + localStorage via api.js) for app pages.
- * Public routes: landing (/), public leaderboards, about, login, signup, legal.
+ * Public routes: landing (/), about, login, signup, legal.
  * Unauthenticated visitors are sent to /login with a ?next= return path.
  * Users who have not finished profile initialization are sent to /init on first login.
  * Returning v0.1 users who have not seen the current release are sent to /catchup.
@@ -26,7 +26,7 @@
 
   function isPublicPath(p) {
     if (p === '' || p === '/') return true;
-    var exact = ['/leaderboards', '/about', '/download', '/login', '/signup', '/verify-email', '/legal', '/surveys'];
+    var exact = ['/about', '/download', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password', '/legal', '/surveys', '/maintenance', '/maintenance.html'];
     for (var i = 0; i < exact.length; i++) {
       if (p === exact[i]) return true;
     }
