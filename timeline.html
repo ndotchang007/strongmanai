@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="/css/settings-buddy.css">
     <link rel="stylesheet" href="/css/info.css">
     <link rel="stylesheet" href="/css/timeline.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
 </head>
 <body class="info-page timeline-page" data-current-page="timeline">
     <aside class="site-sidebar" id="site-sidebar" aria-label="Main navigation">
@@ -30,15 +29,6 @@
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <span class="sidebar-label">Settings</span>
             </button>
@@ -46,11 +36,16 @@
     </aside>
     <div class="main-wrap">
         <main class="info-main timeline-main">
-            <header class="info-hero">
-                <p class="info-eyebrow">Training log</p>
-                <h1 class="info-title">Timeline</h1>
-                <p class="info-lead">Workouts, injuries, equipment changes, and life updates in one place — some entries also update your settings for Rocky.</p>
-            </header>
+            <div class="app-page-title-chrome" data-app-page-title-chrome>
+                <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+                <div class="app-page-title-chrome__inner">
+                    <header class="info-hero app-page-title-chrome__heading">
+                        <p class="info-eyebrow">Training log</p>
+                        <h1 class="info-title" data-app-page-title>Timeline</h1>
+                        <p class="info-lead">Workouts, injuries, equipment changes, and life updates in one place — some entries also update your settings for Rocky.</p>
+                    </header>
+                </div>
+            </div>
             <section class="timeline-section" aria-label="Editable training timeline">
                 <div class="dash-timeline-root" id="timeline-root"></div>
             </section>
@@ -72,25 +67,15 @@
                 <button type="button" class="home-settings-close" id="home-settings-close" aria-label="Close settings">×</button>
             </header>
             <div class="home-settings-body">
-                <p class="settings-hub-intro">Theme and preferences. Your timeline stays on this page.</p>
-                <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <div class="home-settings-theme-row settings-theme-pills" role="group" aria-label="Color theme">
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
-                </section>
+                <p class="settings-hub-intro">App preferences. Your timeline stays on this page.</p>
             </div>
         </div>
     </div>
 
     <script src="/shared/api.js"></script>
     <script src="/shared/notification-bell.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/offline-db.js"></script>
     <script src="/shared/workout-log.js"></script>

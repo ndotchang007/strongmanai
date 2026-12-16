@@ -7,17 +7,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="strongman-api-base" content="https://strongmanai-api.onrender.com/api/v1">
-    <title>Strongman AI – Muscle Summary</title>
+    <title>Strongman AI – Log</title>
     <link rel="icon" type="image/png" href="/assets/logo.png">
     <link rel="apple-touch-icon" href="/assets/app-icon-180.png">
     <script src="/shared/theme.js"></script>
     <script src="/shared/gh-pages-routes.js" data-restore="1"></script>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/app-nav.css">
-    <link rel="stylesheet" href="/css/notification-bell.css">
     <link rel="stylesheet" href="/css/log.css">
     <link rel="stylesheet" href="/css/athlete-sports.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
     <link rel="stylesheet" href="/css/coach.css">
     <link rel="stylesheet" href="/css/ai-generating.css">
     <link rel="stylesheet" href="/css/tracking.css">
@@ -35,15 +33,6 @@
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <img src="/assets/icons/menu-outline.png" alt="" class="sidebar-icon sidebar-icon-outline">
                 <img src="/assets/icons/menu-outline.png" alt="" class="sidebar-icon sidebar-icon-filled">
@@ -52,45 +41,23 @@
         </div>
     </aside>
     <div class="main-wrap">
-        <main class="create-main">
-            <header class="dash-plan-header log-plan-header">
-                <div class="dash-plan-heading">
-                    <h1 class="dash-plan-title">Muscle Summary</h1>
-                    <p class="dash-plan-date" id="log-plan-subtitle">Progress, timeline, records &amp; split</p>
+        <main class="create-main log-main">
+            <div class="app-page-title-chrome" data-app-page-title-chrome id="log-page-title-chrome">
+                <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+                <div class="app-page-title-chrome__inner">
+                    <div class="app-page-title-chrome__row">
+                        <div class="app-page-title-chrome__heading">
+                            <h1 class="dash-section-title" id="log-browse-title" data-app-page-title>Training Log</h1>
+                        </div>
+                        <div class="app-page-title-chrome__tools">
+                            <button type="button" class="log-schedule-btn" id="log-schedule-btn" aria-controls="create-panel-split">
+                                Schedule<span class="log-schedule-btn-arrow" aria-hidden="true">→</span><span class="split-tab-badge" id="create-split-tab-badge" hidden aria-label="New routine saved"></span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="dash-plan-tools">
-                    <button type="button" class="dash-tool-btn sidebar-settings-trigger" id="log-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-controls="home-settings-dialog" title="Settings">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="3"/>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                        </svg>
-                    </button>
-                </div>
-            </header>
-
-            <header class="create-mode-header tracking-mode-header" aria-label="Muscle Summary sections">
-                <nav class="create-mode-tabs tracking-mode-tabs" role="tablist" aria-label="Progress and split">
-                    <button type="button" class="create-mode-tab tracking-mode-tab active" role="tab" id="tracking-tab-stats" aria-selected="true" aria-controls="tracking-panel-stats" data-tracking-panel="stats">Stats</button>
-                    <button type="button" class="create-mode-tab tracking-mode-tab" role="tab" id="tracking-tab-archive" aria-selected="false" aria-controls="tracking-panel-archive" data-tracking-panel="archive">Timeline</button>
-                    <button type="button" class="create-mode-tab" role="tab" aria-selected="false" aria-controls="create-panel-split" id="create-tab-split" data-mode="split">Split<span class="split-tab-badge" id="create-split-tab-badge" hidden aria-label="New AI split saved"></span></button>
-                </nav>
-                <div class="create-mode-rule" aria-hidden="true"></div>
-            </header>
-
-            </header>
-
-            <section class="log-train-banner" id="log-train-banner" hidden>
-                <div class="log-train-banner-copy">
-                    <p class="log-train-banner-kicker">Today</p>
-                    <p class="log-train-banner-title" id="log-train-banner-title">Start today’s workout</p>
-                    <p class="log-train-banner-sub" id="log-train-banner-sub"></p>
-                </div>
-                <div class="log-train-banner-actions">
-                    <button type="button" class="log-train-banner-btn log-train-banner-btn--primary" id="log-train-start">Start workout</button>
-                    <button type="button" class="log-train-banner-btn" id="log-train-quick">Quick log</button>
-                </div>
-            </section>
-
+            </div>
+            <div class="dash-home-stage log-home-stage" id="log-home-stage">
             <div id="create-progress-shell">
             <section class="logbook-mode-hero" id="logbook-mode-hero" hidden aria-hidden="true">
                 <button type="button" id="wd-start-workout-btn" class="wd-start-btn" hidden tabindex="-1" aria-hidden="true">Start workout</button>
@@ -231,7 +198,7 @@
                     <button type="button" class="create-edit-cancel-btn" id="create-edit-cancel-btn" hidden>Cancel edit</button>
                 </form>
                 <p class="create-message" id="create-message" hidden></p>
-                <p class="create-footnote"><a href="#" id="create-goto-progress-link">View logged workouts &amp; stats</a></p>
+                <p class="create-footnote"><a href="#" id="create-goto-progress-link">View timeline</a></p>
                 </section>
 
                 </div>
@@ -312,293 +279,76 @@
                 </div>
             </section>
 
-            <section id="create-panel-tracking" class="create-panel create-panel--active" role="region" aria-label="Progress">
-<div class="tracking-tab-layout" id="tracking-tab-layout" data-active-panel="stats" data-stats-range="month">
-                <div class="tracking-panels-wrap">
-                    <div class="tracking-panel tracking-panel--stats" id="tracking-panel-stats" role="tabpanel" aria-labelledby="tracking-tab-stats">
-                        <div class="tracking-stats-hero">
-                            <div class="tracking-stats-toolbar">
-                                <div class="tracking-viewing-wrap">
-                                    <span class="tracking-viewing-label visually-hidden">Time period</span>
-                                    <button type="button" class="tracking-viewing-btn" id="tracking-viewing-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="tracking-viewing-menu">
-                                        <svg class="tracking-viewing-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                        <span class="tracking-viewing-value" id="tracking-viewing-value">Past month</span>
-                                    </button>
-                                    <div class="tracking-viewing-menu" id="tracking-viewing-menu" role="listbox" hidden>
-                                        <button type="button" class="tracking-viewing-option is-active" role="option" aria-selected="true" data-stats-range="month">Past month</button>
-                                        <button type="button" class="tracking-viewing-option" role="option" aria-selected="false" data-stats-range="year">Past year</button>
-                                        <button type="button" class="tracking-viewing-option" role="option" aria-selected="false" data-stats-range="all">All time</button>
+            <section id="create-panel-tracking" class="create-panel create-panel--active" role="region" aria-label="Log">
+<div class="tracking-tab-layout" id="tracking-tab-layout" data-active-panel="archive" data-stats-range="month" data-log-view="calendar">
+                <div class="dash-home-body log-browse-body">
+                    <section class="dash-section log-section--browse" aria-labelledby="log-browse-title">
+                        <div class="log-calendar-view" id="log-view-calendar">
+                            <div class="log-cal-nav" aria-label="Month navigation">
+                                <button type="button" class="log-cal-nav-btn" id="log-cal-prev" aria-label="Previous month">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                                </button>
+                                <h3 class="log-cal-month-label" id="log-cal-month-label">Month</h3>
+                                <button type="button" class="log-cal-nav-btn" id="log-cal-next" aria-label="Next month">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                                </button>
+                            </div>
+                            <div class="log-cal-weekdays" aria-hidden="true">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="log-calendar" id="log-calendar" role="grid" aria-labelledby="log-cal-month-label"></div>
+                            <ul class="log-cal-legend" aria-hidden="true">
+                                <li><span class="log-cal-dot log-cal-dot--workout"></span>Workout</li>
+                                <li><span class="log-cal-dot log-cal-dot--pr"></span>PR</li>
+                                <li><span class="log-cal-dot log-cal-dot--note"></span>Note</li>
+                                <li><span class="log-cal-dot log-cal-dot--injury"></span>Injury</li>
+                            </ul>
+                            <div class="log-cal-day-detail" id="log-cal-day-detail" hidden>
+                                <div class="log-cal-day-detail-head">
+                                    <div class="log-cal-day-detail-heading">
+                                        <p class="log-cal-day-detail-kicker">Selected date</p>
+                                        <h3 class="log-cal-day-detail-title" id="log-cal-day-detail-title">Day</h3>
                                     </div>
+                                    <button type="button" class="log-cal-day-detail-clear" id="log-cal-day-detail-clear" aria-label="Jump back to today" hidden>Today</button>
                                 </div>
-                            </div>
-                            <p class="tracking-stats-range-hint" id="tracking-stats-range-hint" hidden>Showing <strong>this month</strong> — charts use logged sets, reps &amp; weight.</p>
-                        </div>
-                        <div class="tracking-panel-fill tracking-panel-fill--stats">
-                            <div class="tracking-panel-scroll tracking-stats-scroll">
-                <details class="tracking-strength-summary" id="tracking-strength-summary" open>
-                    <summary class="tracking-strength-summary-toggle">
-                        <span class="tracking-strength-summary-kicker">Strength overview</span>
-                        <span class="tracking-strength-summary-title" id="tracking-strength-verdict">Reading your logs…</span>
-                        <span class="tracking-strength-summary-hint">Tap to hide / show</span>
-                    </summary>
-                    <div class="tracking-strength-summary-body">
-                        <p class="tracking-strength-summary-lead" id="tracking-strength-lead">
-                            These charts show whether you’re getting stronger — rising load and estimated maxes mean progress; flat lines mean you’re maintaining.
-                        </p>
-                        <ul class="tracking-strength-metrics" id="tracking-strength-metrics" aria-label="Key numbers"></ul>
-                        <div class="tracking-strength-glossary" id="tracking-strength-glossary">
-                            <p><strong>Training volume</strong> — total weight × reps across a session. Upward trend usually means more work capacity / strength.</p>
-                            <p><strong>Peak load</strong> — heaviest working set for a lift. Climbing peaks are the clearest “gaining strength” signal.</p>
-                            <p><strong>Est. 1RM</strong> — estimated max from your best set (Epley). Useful when you don’t test true singles.</p>
-                            <p><strong>Session frequency</strong> — how often you train. Strength needs both load and enough sessions.</p>
-                            <p><strong>Intensity score</strong> — how hard sessions felt (your 0–100 rating), not the same as bar weight.</p>
-                        </div>
-                    </div>
-                </details>
-                <div class="grid-container tracking-stats-grid--charts" id="tracking-stats-grid" aria-label="Strength summary">
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="volume-chart" data-complication-detail="volume-chart" data-health-tone="volume" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10.8 2.2c.3-.5 1-.5 1.3 0l1.4 2.4 2.7.5c.6.1.8.8.4 1.2l-1.9 2 .4 2.7c.1.6-.5 1-1 .7L11.4 10l-2.4 1.3c-.5.3-1.1-.1-1-.7l.4-2.7-1.9-2c-.4-.4-.2-1.1.4-1.2l2.7-.5 1.2-2.4z"/></svg>
-                                Volume
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-volume-chart-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-volume-chart-sub">Total load in view</p>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="trackingVolumeChart"></canvas>
+                                <div class="log-cal-day-detail-list" id="log-cal-day-detail-list"></div>
+                                <div class="log-cal-day-detail-empty" id="log-cal-day-detail-empty" hidden>
+                                    <p class="log-cal-day-detail-empty-text" id="log-cal-day-detail-empty-text">No entries today.</p>
+                                    <button type="button" class="log-new-entry-cta log-new-entry-cta--day" id="log-day-new-entry" data-tl-new-open aria-haspopup="dialog" aria-controls="tl-new-dialog">+ New Entry</button>
                                 </div>
                             </div>
                         </div>
-                        <ul class="tracking-health-card-facts" id="tracking-volume-chart-facts" aria-label="Volume details"></ul>
-                    </div>
 
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="peak-chart" data-complication-detail="peak-chart" data-health-tone="peak" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 14.5h14v1.5H3zm2.2-2.2 2.3-6.2L10 10l2.5-3.9 2.3 6.2H14l-1.5-4-2.2 3.4L8 6.1 5.8 12.3H5.2z"/></svg>
-                                Peak load
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-peak-chart-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-peak-chart-sub">Heaviest sets</p>
-                                <label class="tracking-chart-select-label tracking-health-select-label">
-                                    <span class="visually-hidden">Exercise</span>
-                                    <select id="tracking-peak-exercise" class="tracking-chart-select" aria-label="Exercise for peak load"></select>
-                                </label>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="trackingPeakChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <ul class="tracking-health-card-facts" id="tracking-peak-chart-facts" aria-label="Peak load details"></ul>
-                    </div>
-
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="e1rm-chart" data-complication-detail="e1rm-chart" data-health-tone="e1rm" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.2 6.2h1.6v5.1H9.2zm0 6.2h1.6V14H9.2z"/></svg>
-                                Est. 1RM
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-e1rm-chart-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-e1rm-chart-sub">Best estimated max</p>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="trackingE1rmChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <ul class="tracking-health-card-facts" id="tracking-e1rm-chart-facts" aria-label="Estimated 1RM details"></ul>
-                    </div>
-
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="compare-chart" data-complication-detail="compare-chart" data-health-tone="compare" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 14V9h2.2v5H4zm4.9 0V6h2.2v8H8.9zm4.9 0V4H16v10h-2.2z"/></svg>
-                                Lift progress
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-compare-chart-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-compare-chart-sub">Early vs late in range</p>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="trackingCompareChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <ul class="tracking-health-card-facts" id="tracking-compare-chart-facts" aria-label="Lift progress details"></ul>
-                    </div>
-
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="chart" data-complication-detail="chart" data-health-tone="freq" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3.5 15.5h13v1.3h-13zm1.3-1.8V8.2h1.8v5.5zm3.5 0V5h1.8v8.7zm3.5 0V6.6h1.8v7.1zm3.5 0V4h1.8v9.7z"/></svg>
-                                Sessions
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-chart-card-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-chart-card-sub">How often you train</p>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="statsChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <ul class="tracking-health-card-facts" id="tracking-chart-card-facts" aria-label="Session frequency details"></ul>
-                    </div>
-
-                    <div class="card chart-card tracking-complication-card tracking-health-card" data-grid-card-id="intensity-chart" data-complication-detail="intensity-chart" data-health-tone="intensity" draggable="false">
-                        <div class="tracking-grid-drag-handle" role="button" tabindex="0" aria-label="Drag to reorder this tile" title="Drag to reorder"></div>
-                        <header class="tracking-health-card-head">
-                            <span class="tracking-health-card-cat">
-                                <svg class="tracking-health-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2.4c.4 0 .8.2 1 .6l1.7 3.5 3.8.6c.9.1 1.3 1.2.6 1.8l-2.8 2.7.7 3.8c.2.9-.8 1.6-1.6 1.2L10 14.8l-3.4 1.8c-.8.4-1.8-.3-1.6-1.2l.7-3.8-2.8-2.7c-.7-.6-.3-1.7.6-1.8l3.8-.6L9 3c.2-.4.6-.6 1-.6z"/></svg>
-                                Intensity
-                            </span>
-                            <span class="tracking-health-card-meta">
-                                <span class="tracking-health-card-when" data-stats-when>Past month</span>
-                                <svg class="tracking-health-card-chevron" width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1.5L7.5 7 2 12.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                        </header>
-                        <div class="tracking-health-card-body">
-                            <div class="tracking-health-card-main">
-                                <p class="tracking-health-card-value" id="tracking-intensity-chart-value">—</p>
-                                <p class="tracking-health-card-sub" id="tracking-intensity-chart-sub">Avg felt effort</p>
-                            </div>
-                            <div class="tracking-health-card-viz" aria-hidden="true">
-                                <div class="tracking-chart-canvas-wrap tracking-health-spark">
-                                    <canvas id="trackingIntensityChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <ul class="tracking-health-card-facts" id="tracking-intensity-chart-facts" aria-label="Intensity details"></ul>
-                    </div>
+                        <div class="log-cards-view" id="log-view-cards">
+                <div class="log-timeline-head">
+                    <h2 class="log-timeline-title" id="log-timeline-title">Past entries</h2>
                 </div>
-                <section class="tracking-physique-section" aria-labelledby="tracking-gallery-heading">
-                    <div class="tracking-physique-section-head">
-                        <h2 class="tracking-gallery-heading" id="tracking-gallery-heading">Progress photos</h2>
-                        <p class="tracking-gallery-lede">Download transparent story stickers from any logged workout and add them in Instagram Stories over your own photo or video.</p>
-                    </div>
-                    <div class="tracking-physique-gallery" id="tracking-physique-gallery" aria-label="Workout progress photos"></div>
-                    <p class="tracking-physique-empty" id="tracking-physique-empty" hidden>No photos yet. Add one after a workout, or open Timeline and share a story sticker.</p>
-                </section>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="tracking-panel tracking-panel--archive" id="tracking-panel-archive" role="tabpanel" hidden aria-labelledby="tracking-tab-archive">
-                        <section class="dash-archive dash-archive--timeline log-timeline-shell" aria-labelledby="tracking-archive-heading">
-                            <div class="log-timeline-top">
-                                <div class="log-timeline-head">
-                                    <div>
-                                        <h2 class="log-timeline-title" id="tracking-archive-heading">Timeline</h2>
-                                    </div>
-                                    <div class="log-timeline-head-tools">
-                                        <span class="dash-archive-count log-timeline-count" id="tracking-archive-count" aria-live="polite">0 sessions</span>
-                                        <button type="button" class="log-tl-new-btn" id="log-timeline-new-entry" aria-haspopup="dialog" aria-controls="tl-new-dialog">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                                            New entry
-                                        </button>
-                                    </div>
-                                </div>
-                                <form class="dash-archive-search-form log-timeline-search" role="search" id="tracking-archive-search-form" action="#" onsubmit="return false;">
-                                    <label class="visually-hidden" for="tracking-archive-search">Search workouts</label>
-                                    <input type="search" id="tracking-archive-search" class="dash-archive-search-input" placeholder="Search title, date, or exercise…" autocomplete="off" aria-label="Search by title, date, or exercise">
-                                </form>
-                                <div class="log-tl-filters" id="log-timeline-filters" role="group" aria-label="Filter by type">
-                                    <button type="button" class="log-tl-filter is-active" data-tl-filter="all" aria-pressed="true">All</button>
-                                    <button type="button" class="log-tl-filter" data-tl-filter="workout" aria-pressed="false" title="Workouts">
-                                        <span class="log-tl-filter-icon log-tl-filter-icon--workout" aria-hidden="true"></span>
-                                        Workouts
-                                    </button>
-                                    <button type="button" class="log-tl-filter" data-tl-filter="pr" aria-pressed="false" title="Personal records">
-                                        <span class="log-tl-filter-icon log-tl-filter-icon--pr" aria-hidden="true"></span>
-                                        PRs
-                                    </button>
-                                    <button type="button" class="log-tl-filter" data-tl-filter="note" aria-pressed="false" title="Notes &amp; other">
-                                        <span class="log-tl-filter-icon log-tl-filter-icon--note" aria-hidden="true"></span>
-                                        Notes
-                                    </button>
-                                </div>
-                            </div>
-
+                <div class="tracking-panels-wrap">
+                    <div class="tracking-panel tracking-panel--archive" id="tracking-panel-archive" role="tabpanel" aria-labelledby="log-browse-title">
+                        <section class="dash-archive dash-archive--timeline log-timeline-shell" aria-labelledby="log-browse-title">
                             <div class="dash-archive-results log-timeline-carousel" id="tracking-archive-scroll" data-archive-view="timeline">
                                 <div id="tracking-archive-view-root" class="tracking-archive-view-root log-timeline-track" aria-live="polite"></div>
                                 <p class="dash-archive-empty" id="tracking-archive-inline-empty">No timeline entries yet.</p>
                                 <p class="dash-archive-empty" id="tracking-archive-search-empty" hidden>No entries match your search.</p>
                             </div>
-                            <div class="tracking-archive-stats" id="tracking-archive-stats" aria-label="Timeline summary">
-                                <div class="tracking-archive-stat">
-                                    <span class="tracking-archive-stat-label">Shown</span>
-                                    <strong id="tracking-archive-stat-shown">0</strong>
-                                </div>
-                                <div class="tracking-archive-stat">
-                                    <span class="tracking-archive-stat-label">All sessions</span>
-                                    <strong id="tracking-archive-stat-total">0</strong>
-                                </div>
-                                <div class="tracking-archive-stat">
-                                    <span class="tracking-archive-stat-label">Lifts</span>
-                                    <strong id="tracking-archive-stat-lifts">0</strong>
-                                </div>
-                                <div class="tracking-archive-stat">
-                                    <span class="tracking-archive-stat-label">Avg intensity</span>
-                                    <strong id="tracking-archive-stat-intensity">—</strong>
-                                </div>
-                            </div>
                         </section>
                     </div>
+                </div>
+                        </div>
+                    </section>
                 </div>
             </div>
             </section>
 
             </div><!-- /log-progress-shell -->
+            </div><!-- /log-home-stage -->
 
-            <section id="create-panel-split" class="create-panel create-panel--split" role="tabpanel" aria-labelledby="create-tab-split" hidden>
+            <section id="create-panel-split" class="create-panel create-panel--split" role="tabpanel" aria-labelledby="log-schedule-btn" hidden>
                 <form class="create-form create-form--split" id="create-split-form">
-                    <header class="create-split-hero">
-                        <h2 class="create-split-heading">Weekly split</h2>
+                    <header class="create-split-hero log-routine-hero">
+                        <button type="button" class="log-routine-back" id="log-routine-back" aria-label="Back to log">← Log</button>
+                        <h2 class="create-split-heading" id="create-tab-split">Routine</h2>
+                        <p class="log-routine-lede">Update your weekly workout schedule. More schedule tools coming later.</p>
                     </header>
                     <div id="create-split-editor-mount" class="split-editor-mount sports-editor-mount"></div>
                     <p class="create-error" id="create-split-error" role="alert" hidden></p>
@@ -612,49 +362,7 @@
             </section>
 
                     </main>
-        <footer class="site-footer">
-            <div class="footer-inner">
-                <div class="footer-col footer-col-brand">
-                    <p class="footer-logo">STRONGMAN <span class="footer-logo-ai">AI</span></p>
-                    <p class="footer-tagline">BETTER TRAINING. FASTER RESULTS.</p>
-                    <p class="footer-section-title">SOCIALS</p>
-                    <div class="footer-socials">
-                        <a href="https://www.instagram.com/strongmanai/" class="footer-link" target="_blank" rel="noopener noreferrer">Instagram</a>
-                    </div>
-                </div>
-                <div class="footer-col">
-                    <p class="footer-section-title">REPORT AN ISSUE</p>
-                    <button type="button" class="footer-link-button" data-email-kind="bug">REPORT A BUG</button>
-                    <a href="#" class="footer-link" data-email-kind="rate">RATE US</a>
-                    <a href="#" class="footer-link" data-email-kind="suggestions">SUGGESTIONS</a>
-                    <p class="footer-section-title footer-section-title--spaced">MODELS</p>
-                    <span class="footer-text">EDDIE</span>
-                    <span class="footer-text footer-placeholder">---</span>
-                    <span class="footer-text footer-placeholder">---</span>
-                    <span class="footer-text footer-placeholder">---</span>
-                    <p class="footer-section-title footer-section-title--spaced">WEB VERSIONS</p>
-                    <span class="footer-text">VERSION 0.1</span>
-                </div>
-                <div class="footer-col">
-                    <p class="footer-section-title">TERMS + POLICIES</p>
-                    <a href="/legal#terms" class="footer-link">TERMS OF SERVICE</a>
-                    <a href="/legal#privacy" class="footer-link">PRIVACY POLICY</a>
-                <p class="footer-section-title footer-section-title--spaced">STATISTICS</p>
-                <a href="/#stat-accounts-created" class="footer-link">USER COUNT</a>
-                <a href="/#stat-lifts-recorded" class="footer-link">LIFT COUNT</a>
-                <a href="/#stat-workouts-tracked" class="footer-link">WORKOUT COUNT</a>
-                <a href="/#stat-active-users" class="footer-link">ACTIVE USERS</a>
-                    <p class="footer-section-title footer-section-title--spaced">COMPANY</p>
-                    <a href="#" class="footer-link">STRONGMAN AI</a>
-                    <a href="#" class="footer-link" data-email-kind="questions">QUESTIONS</a>
-                    <a href="#" class="footer-link">HIRING</a>
-                    <p class="footer-section-title footer-section-title--spaced">CONTRIBUTORS</p>
-                    <a href="/about" class="footer-link">OUR TEAM</a>
-                    <p class="footer-section-title footer-section-title--spaced">CONTACT</p>
-                    <button type="button" class="footer-link-button" data-email-kind="contact">CONTACT US</button>
-                </div>
-            </div>
-        </footer>
+        <footer class="site-footer"></footer>
     </div>
 
     <div id="footer-email-overlay" class="footer-email-overlay" hidden>
@@ -778,17 +486,11 @@
             </header>
             <div class="home-settings-body">
                 <section class="home-settings-section" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <p class="home-settings-hint">Choose a named palette. Your pick saves across the app.</p>
-                    <div class="home-settings-theme-row" role="group" aria-label="Color theme">
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
+                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Log</h3>
                 </section>
                 <section class="home-settings-section" aria-labelledby="settings-account-heading">
                     <h3 class="home-settings-section-title" id="settings-account-heading">Account &amp; setup</h3>
-                    <a href="/profile" class="home-settings-link">Profile</a>
+                    <a href="/you" class="home-settings-link">You</a>
                 </section>
                 <section class="home-settings-section" aria-labelledby="settings-units-heading">
                     <h3 class="home-settings-section-title" id="settings-units-heading">Units &amp; region</h3>
@@ -851,7 +553,6 @@
                 </section>
                 <section class="home-settings-section" aria-labelledby="settings-privacy-heading">
                     <h3 class="home-settings-section-title" id="settings-privacy-heading">Privacy</h3>
-                    <label class="home-settings-toggle"><input type="checkbox" id="settings-profile-public" class="home-settings-checkbox" checked> Public profile on leaderboards</label>
                     <label class="home-settings-toggle"><input type="checkbox" id="settings-show-activity" class="home-settings-checkbox" checked> Show activity to friends</label>
                 </section>
                 <section class="home-settings-section home-settings-section--footer" aria-labelledby="settings-about-heading">
@@ -1155,12 +856,9 @@
     <datalist id="create-exercise-datalist"></datalist>
 
     <script src="/shared/api.js"></script>
-    <script src="/shared/notification-bell.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
     <script src="/shared/competitions-store.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/workout-archive.js"></script>
     <script src="/shared/site-footer-email.js"></script>
@@ -1198,8 +896,6 @@
     <script src="/shared/units.js"></script>
     <script src="/shared/push-client.js"></script>
     <script src="/shared/settings-popup.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/shared/strength-stats.js"></script>
     <script src="/js/tracking.js"></script>
     <script src="/js/log.js"></script>
 </body>

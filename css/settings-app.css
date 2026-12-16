@@ -620,16 +620,6 @@ html[data-theme="light"] body
 {
     background-color: #f0f0f0;
 }
-html[data-theme="light"] .site-sidebar
-{
-    background-color: #dcdcdc;
-    border-right: 1px solid #bbb;
-}
-html[data-theme="light"] .sidebar-link:hover,
-html[data-theme="light"] .sidebar-profile:hover
-{
-    background-color: rgba(0, 0, 0, 0.06);
-}
 html[data-theme="light"] .sidebar-link,
 html[data-theme="light"] .sidebar-profile
 {
@@ -644,48 +634,16 @@ html[data-theme="light"] .sidebar-profile-avatar
     background-color: #333;
     border: 1px solid #999;
 }
-html[data-theme="light"] .sidebar-profile-menu
-{
-    background: #fff;
-    border-color: #bbb;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-}
 html[data-theme="light"] .sidebar-profile-menu-item
 {
     color: #111;
 }
-html[data-theme="light"] .sidebar-profile-menu-item:hover,
-html[data-theme="light"] .sidebar-profile-menu-item:focus-visible
+html[data-theme="light"] .sidebar-link-active,
+html[data-theme="light"] .sidebar-profile-trigger.sidebar-link-active,
+html[data-theme="light"] .sidebar-profile-trigger[aria-expanded="true"]
 {
-    background: rgba(0, 0, 0, 0.06);
-}
-html[data-theme="light"] .sidebar-bottom
-{
-    border-top-color: #bbb;
-}
-html[data-theme="light"] .sidebar-link-active
-{
-    background-color: rgba(0, 0, 0, 0.08);
-}
-html[data-theme="light"] .home-welcome-quote,
-html[data-theme="light"] .complication-title,
-html[data-theme="light"] .complication-title-link,
-html[data-theme="light"] .graph-title,
-html[data-theme="light"] .complication-graph-select,
-html[data-theme="light"] .complication-leaderboard-exercise,
-html[data-theme="light"] .complication-leaderboard-table th,
-html[data-theme="light"] .complication-leaderboard-table td,
-html[data-theme="light"] .complication-datetime,
-html[data-theme="light"] .complication-date-short,
-html[data-theme="light"] .complication-split-label,
-html[data-theme="light"] .complication-split-grid,
-html[data-theme="light"] .split-name,
-html[data-theme="light"] .page-2-title,
-html[data-theme="light"] .page-2-more-cta,
-html[data-theme="light"] .highlight-card-stat,
-html[data-theme="light"] .home-btn
-{
-    color: #1a1a1a;
+    background-color: rgba(90, 90, 95, 0.16);
+    box-shadow: none;
 }
 html[data-theme="light"] .home-page-2,
 html[data-theme="light"] .page-2-header,
@@ -706,10 +664,6 @@ html[data-theme="light"] .page-2-header
 html[data-theme="light"] .page-2-more-cta
 {
     border-top-color: #ccc;
-}
-html[data-theme="light"] .complication-leaderboard-table tbody tr.leaderboard-row-user
-{
-    background-color: #d8d8d8;
 }
 html[data-theme="light"] .split-row.current-day
 {
@@ -755,7 +709,6 @@ html[data-theme="light"] .footer-sep
 {
     border-left-color: #aaa;
 }
-/* Light theme: Create, Explore, Generate, Leaderboard, Profile, Tracking */
 
 /* Create */
 html[data-theme="light"] body.create-page
@@ -905,149 +858,10 @@ html[data-theme="light"] .generate-input::placeholder
     color: rgba(0, 0, 0, 0.42);
 }
 
-/* Leaderboard (in-app) — light theme */
-html[data-theme="light"] body[data-current-page="leaderboard"]
-{
-    background-color: #f0f0f0;
-}
-html[data-theme="light"] .lb-page
-{
-    background-color: transparent;
-}
-html[data-theme="light"] .lb-section-title
-{
-    color: #111;
-}
-html[data-theme="light"] .lb-filter-label,
-html[data-theme="light"] .lb-filter-btn
-{
-    color: #555;
-}
-html[data-theme="light"] .lb-filter-btn:hover
-{
-    color: #222;
-}
-html[data-theme="light"] .lb-filter-btn.active
-{
-    color: #b35a00;
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
 
-html[data-theme="light"] .lb-picker-label
-{
-    color: #666;
-}
 
-html[data-theme="light"] .lb-picker-input
-{
-    background: rgba(0, 0, 0, 0.04);
-    border-color: rgba(0, 0, 0, 0.12);
-    color: #222;
-}
 
-html[data-theme="light"] .lb-picker-input:hover,
-html[data-theme="light"] .lb-picker-input:focus
-{
-    background: rgba(0, 0, 0, 0.06);
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
 
-html[data-theme="light"] .lb-table th,
-html[data-theme="light"] .lb-table td
-{
-    color: #222;
-}
-html[data-theme="light"] .lb-table thead th
-{
-    background: rgba(0, 0, 0, 0.04);
-    border-bottom-color: #ddd;
-}
-html[data-theme="light"] .lb-table tbody tr:nth-child(odd)
-{
-    background: rgba(0, 0, 0, 0.02);
-}
-html[data-theme="light"] .lb-table tbody tr:hover
-{
-    background: rgba(0, 0, 0, 0.05);
-}
-html[data-theme="light"] .lb-table-wrap
-{
-    border-color: #ccc;
-    background: rgba(255, 255, 255, 0.72);
-}
-html[data-theme="light"] .lb-user-rank
-{
-    color: #111;
-    background: rgba(255, 255, 255, 0.85);
-    border-color: #ccc;
-}
-html[data-theme="light"] .lb-user-rank .lb-ur-col-stat
-{
-    color: #444;
-}
-html[data-theme="light"] .lb-message
-{
-    color: #555;
-}
-html[data-theme="light"] .lb-comp-toggle-btn
-{
-    color: #555;
-}
-html[data-theme="light"] .lb-comp-toggle-btn:hover
-{
-    color: #111;
-}
-html[data-theme="light"] .lb-comp-toggle-btn.active
-{
-    color: #b35a00;
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-html[data-theme="light"] .lb-competition-card
-{
-    border-color: #d0d0d0;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
-}
-html[data-theme="light"] .lb-comp-inner .lb-comp-dates
-{
-    color: #555;
-}
-html[data-theme="light"] .lb-comp-names span
-{
-    color: #111;
-}
-html[data-theme="light"] .lb-comp-goal
-{
-    color: #111;
-}
-html[data-theme="light"] .lb-comp-stat-label
-{
-    color: #666;
-}
-html[data-theme="light"] .lb-comp-stat-side
-{
-    color: #111;
-}
-html[data-theme="light"] .lb-comp-stat-row
-{
-    color: #444;
-}
-html[data-theme="light"] .lb-comp-quote
-{
-    color: #444;
-}
-html[data-theme="light"] .lb-comp-quote cite
-{
-    color: #666;
-}
-html[data-theme="light"] .lb-comp-timer-label
-{
-    color: #666;
-}
-html[data-theme="light"] .lb-comp-timer-value
-{
-    color: #c45c00;
-}
 
 /* Profile */
 html[data-theme="light"] body.profile-page

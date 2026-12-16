@@ -12,39 +12,43 @@
 :root
 {
     /* Signal defaults (also set explicitly on data-theme="signal") */
-    --theme-bg: #08080a;
-    --theme-surface: #16161c;
+    --theme-bg: #000000;
+    --theme-surface: #111111;
     --theme-accent: #ff4d0d;
     --theme-highlight: #ff8a3a;
 
-    --bg-deep: #050506;
+    --bg-deep: #000000;
     --bg-page: var(--theme-bg);
-    --bg-elevated: #101014;
+    --bg-elevated: #111111;
     --bg-card: var(--theme-surface);
-    --border-subtle: rgba(255, 255, 255, 0.09);
-    --border-mid: rgba(255, 255, 255, 0.14);
-    --border-strong: rgba(255, 255, 255, 0.22);
-    --text-primary: #f7f7f8;
-    --text-secondary: #c4c4cc;
-    --text-muted: #9a9aa2;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-mid: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --text-primary: #f5f5f5;
+    --text-secondary: #b3b3b3;
+    --text-muted: #808080;
     --accent: var(--theme-accent);
     --accent-hover: #ff7340;
-    --accent-muted: color-mix(in srgb, var(--accent) 22%, transparent);
+    --accent-muted: color-mix(in srgb, var(--accent) 18%, transparent);
     --accent-bright: var(--theme-highlight);
     --accent-deep: #c2380d;
     --accent-gradient-end: var(--accent-deep);
-    --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.35);
-    --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --shadow-soft: none;
+    --shadow-card: none;
     --surface-hover: rgba(255, 255, 255, 0.06);
-    --surface-hover-strong: rgba(255, 255, 255, 0.08);
+    --surface-hover-strong: rgba(255, 255, 255, 0.1);
     --surface-inset: rgba(255, 255, 255, 0.03);
     --surface-inset-mid: rgba(255, 255, 255, 0.04);
-    --on-accent-text: #08080a;
+    --on-accent-text: #000000;
 
-    /* Overlay stack — popups, modals, settings, notifications (below server-wake / tester-gate) */
+    /* Overlay stack — popups, modals, settings, notifications (below tester-gate) */
     --z-overlay-backdrop: 98000;
     --z-overlay: 98001;
     --z-overlay-top: 98002;
+
+    /* Mobile bottom tab bar (fixed footer nav) */
+    --app-bottom-nav-height: 80px;
+    --app-bottom-nav-icon-size: 36px;
 }
 
 /* —— Ember (classic Strongman) —— */
@@ -208,36 +212,37 @@ html[data-theme="aurora"]
     --on-accent-text: #120a1a;
 }
 
-/* —— Signal: landing page black + hotter signal orange —— */
+/* —— Signal: flat black + signal orange —— */
 html[data-theme="signal"]
 {
     color-scheme: dark;
-    --theme-bg: #08080a;
-    --theme-surface: #16161c;
+    --theme-bg: #000000;
+    --theme-surface: #111111;
     --theme-accent: #ff4d0d;
     --theme-highlight: #ff8a3a;
-    --bg-deep: #050506;
-    --bg-page: #08080a;
-    --bg-elevated: #101014;
-    --bg-card: #16161c;
-    --border-subtle: rgba(255, 255, 255, 0.09);
-    --border-mid: rgba(255, 255, 255, 0.14);
-    --border-strong: rgba(255, 255, 255, 0.22);
-    --text-primary: #f7f7f8;
-    --text-secondary: #c4c4cc;
-    --text-muted: #9a9aa2;
+    --bg-deep: #000000;
+    --bg-page: #000000;
+    --bg-elevated: #111111;
+    --bg-card: #111111;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-mid: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --text-primary: #f5f5f5;
+    --text-secondary: #b3b3b3;
+    --text-muted: #808080;
     --accent: #ff4d0d;
     --accent-hover: #ff7340;
-    --accent-muted: color-mix(in srgb, var(--accent) 22%, transparent);
+    --accent-muted: color-mix(in srgb, var(--accent) 18%, transparent);
     --accent-bright: #ff8a3a;
     --accent-deep: #c2380d;
     --accent-gradient-end: #c2380d;
-    --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --shadow-soft: none;
+    --shadow-card: none;
     --surface-hover: rgba(255, 255, 255, 0.06);
-    --surface-hover-strong: rgba(255, 255, 255, 0.08);
+    --surface-hover-strong: rgba(255, 255, 255, 0.1);
     --surface-inset: rgba(255, 255, 255, 0.03);
-    --surface-inset-mid: color-mix(in srgb, var(--accent) 10%, transparent);
-    --on-accent-text: #08080a;
+    --surface-inset-mid: rgba(255, 255, 255, 0.04);
+    --on-accent-text: #000000;
     --font: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -308,25 +313,21 @@ html[data-theme="mono-dark"]
     --on-accent-text: #000000;
 }
 
-/* Shared wash — accent themes only (mono stays flat) */
+/* Flat solids — no ambient washes */
 html[data-theme="dark"] body,
 html[data-theme="voltage"] body,
 html[data-theme="forge"] body,
-html[data-theme="aurora"] body
+html[data-theme="aurora"] body,
+html[data-theme="signal"] body,
+html[data-theme="light"] body
 {
     background-color: var(--bg-page);
-    background-image:
-        radial-gradient(ellipse 120% 80% at 50% -30%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
-        radial-gradient(ellipse 70% 50% at 100% 20%, color-mix(in srgb, var(--accent-bright) 8%, transparent), transparent 50%);
+    background-image: none;
 }
 
 html[data-theme="signal"] body
 {
     background-color: #000;
-    background-image:
-        radial-gradient(ellipse 110% 85% at 20% -12%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 58%),
-        radial-gradient(ellipse 80% 55% at 100% 6%, color-mix(in srgb, var(--accent-bright) 16%, transparent), transparent 52%),
-        radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%);
 }
 
 html[data-theme="signal"] .site-header-island
@@ -358,14 +359,6 @@ html[data-theme="signal"] .about-card
     border-color: var(--border-subtle);
 }
 
-html[data-theme="light"] body
-{
-    background-color: var(--bg-page);
-    background-image:
-        radial-gradient(ellipse 120% 80% at 50% -30%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
-        radial-gradient(ellipse 70% 50% at 100% 20%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 50%);
-}
-
 html[data-theme="mono-light"] body,
 html[data-theme="mono-dark"] body
 {
@@ -376,13 +369,25 @@ html[data-theme="mono-dark"] body
 /* Light-mode shell surfaces (Daylight only — mono is handled below) */
 html[data-theme="light"] .site-sidebar
 {
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+    --sidebar-select-fill: rgba(90, 90, 95, 0.16);
+    --sidebar-hover-fill: rgba(90, 90, 95, 0.1);
+    background: rgba(248, 248, 248, 0.82);
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: none;
+}
+
+html[data-theme="light"] .sidebar-bottom
+{
+    border-top-color: rgba(0, 0, 0, 0.1);
 }
 
 html[data-theme="light"] .sidebar-link:hover,
 html[data-theme="light"] .sidebar-profile:hover,
-html[data-theme="light"] button.sidebar-settings-trigger:hover,
+html[data-theme="light"] button.sidebar-settings-trigger:hover
+{
+    background-color: var(--sidebar-hover-fill);
+}
+
 html[data-theme="mono-light"] .sidebar-link:hover,
 html[data-theme="mono-light"] .sidebar-profile:hover,
 html[data-theme="mono-light"] button.sidebar-settings-trigger:hover,
@@ -393,10 +398,19 @@ html[data-theme="mono-dark"] button.sidebar-settings-trigger:hover
     background-color: var(--surface-hover);
 }
 
+html[data-theme="light"] .sidebar-link-active,
+html[data-theme="light"] .sidebar-profile-trigger.sidebar-link-active,
+html[data-theme="light"] .sidebar-profile-trigger[aria-expanded="true"]
+{
+    background-color: var(--sidebar-select-fill);
+    box-shadow: none;
+}
+
 html[data-theme="light"] .sidebar-profile-menu
 {
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    background: rgba(248, 248, 248, 0.92);
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: none;
 }
 
 html[data-theme="light"] .sidebar-profile-menu-item:hover,
@@ -432,12 +446,25 @@ html[data-theme="mono-light"] .sidebar-profile-avatar
 
 html[data-theme="light"] .app-bottom-nav-link:hover,
 html[data-theme="light"] .app-bottom-nav-link:focus-visible,
-html[data-theme="light"] .app-bottom-nav-link.app-nav-link-active,
 html[data-theme="mono-light"] .app-bottom-nav-link:hover,
-html[data-theme="mono-light"] .app-bottom-nav-link:focus-visible,
-html[data-theme="mono-light"] .app-bottom-nav-link.app-nav-link-active
+html[data-theme="mono-light"] .app-bottom-nav-link:focus-visible
 {
     color: var(--text-primary);
+}
+
+html[data-theme="light"] .app-bottom-nav-link.app-nav-link-active,
+html[data-theme="mono-light"] .app-bottom-nav-link.app-nav-link-active,
+html[data-theme="mono-dark"] .app-bottom-nav-link.app-nav-link-active
+{
+    color: var(--text-muted);
+    background: transparent;
+}
+
+html[data-theme="light"] .app-bottom-nav-link.app-nav-link-active .app-nav-icon,
+html[data-theme="mono-light"] .app-bottom-nav-link.app-nav-link-active .app-nav-icon,
+html[data-theme="mono-dark"] .app-bottom-nav-link.app-nav-link-active .app-nav-icon
+{
+    color: var(--accent);
 }
 
 html[data-theme="light"] .home-settings-radio,
@@ -637,8 +664,6 @@ html[data-theme="mono-light"] .site-header-island,
 html[data-theme="mono-dark"] .site-header-island,
 html[data-theme="mono-light"] .site-header-nav,
 html[data-theme="mono-dark"] .site-header-nav,
-html[data-theme="mono-light"] .server-wake-card,
-html[data-theme="mono-dark"] .server-wake-card,
 html[data-theme="mono-light"] .sm-badge-unlock-card,
 html[data-theme="mono-dark"] .sm-badge-unlock-card,
 html[data-theme="mono-light"] .home-settings-panel,
@@ -729,13 +754,52 @@ html[data-theme="mono-dark"] .highlight-card:hover
 html[data-theme="mono-light"] .site-sidebar,
 html[data-theme="mono-dark"] .site-sidebar
 {
+    border: none !important;
     border-right: 1px solid var(--border-mid) !important;
+    border-radius: 0 !important;
+}
+
+html[data-theme="mono-light"] .site-sidebar
+{
+    --sidebar-select-fill: rgba(0, 0, 0, 0.08);
+    --sidebar-hover-fill: rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="mono-dark"] .site-sidebar
+{
+    --sidebar-select-fill: rgba(255, 255, 255, 0.12);
+    --sidebar-hover-fill: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme="mono-light"] .sidebar-link-active,
+html[data-theme="mono-light"] .sidebar-profile-trigger.sidebar-link-active,
+html[data-theme="mono-light"] .sidebar-profile-trigger[aria-expanded="true"],
+html[data-theme="mono-dark"] .sidebar-link-active,
+html[data-theme="mono-dark"] .sidebar-profile-trigger.sidebar-link-active,
+html[data-theme="mono-dark"] .sidebar-profile-trigger[aria-expanded="true"]
+{
+    background-color: var(--sidebar-select-fill) !important;
+    box-shadow: none !important;
 }
 
 html[data-theme="mono-light"] .app-bottom-nav,
 html[data-theme="mono-dark"] .app-bottom-nav
 {
-    border: 1px solid var(--border-mid) !important;
+    border: none !important;
+    border-top: 1px solid var(--border-mid) !important;
+    border-radius: 0 !important;
+}
+
+html[data-theme="mono-light"] .app-bottom-nav-link.app-nav-link-active,
+html[data-theme="mono-dark"] .app-bottom-nav-link.app-nav-link-active
+{
+    background: transparent !important;
+}
+
+html[data-theme="mono-light"] .app-bottom-nav-link.app-nav-link-active .app-nav-icon,
+html[data-theme="mono-dark"] .app-bottom-nav-link.app-nav-link-active .app-nav-icon
+{
+    color: var(--accent) !important;
 }
 
 /* Modal/scrim overlays: solid black, not frosted glass */
@@ -743,8 +807,6 @@ html[data-theme="mono-light"] .pf-modal-overlay,
 html[data-theme="mono-dark"] .pf-modal-overlay,
 html[data-theme="mono-light"] .pf-ach-overlay,
 html[data-theme="mono-dark"] .pf-ach-overlay,
-html[data-theme="mono-light"] .server-wake-overlay,
-html[data-theme="mono-dark"] .server-wake-overlay,
 html[data-theme="mono-light"] .explore-video-overlay-scrim,
 html[data-theme="mono-dark"] .explore-video-overlay-scrim,
 html[data-theme="mono-light"] .wd-sheet-backdrop,
@@ -800,7 +862,8 @@ html[data-theme="mono-light"] .notif-bell-btn[aria-expanded="true"],
 html[data-theme="mono-dark"] .notif-bell-btn[aria-expanded="true"]
 {
     box-shadow: none;
-    border-color: var(--border-strong);
+    border: none;
+    background: transparent;
 }
 
 html[data-theme="mono-light"] .notif-bell-badge,
@@ -845,27 +908,6 @@ html[data-theme="mono-dark"] .cookie-consent-accept
     background: var(--accent);
     color: var(--on-accent-text);
     filter: none;
-}
-
-html[data-theme="mono-light"] .server-wake-card,
-html[data-theme="mono-dark"] .server-wake-card
-{
-    border-color: var(--border-mid);
-    background: var(--bg-card);
-}
-
-html[data-theme="mono-light"] .server-wake-mark,
-html[data-theme="mono-dark"] .server-wake-mark
-{
-    color: var(--accent);
-    background: var(--surface-inset);
-    border-color: var(--border-mid);
-}
-
-html[data-theme="mono-light"] .server-wake-progress-bar,
-html[data-theme="mono-dark"] .server-wake-progress-bar
-{
-    background: var(--accent);
 }
 
 html[data-theme="mono-light"] .hero-visual-glow,
@@ -1102,7 +1144,7 @@ html[data-theme="mono-dark"] .dash-start-btn--live
 }
 
 /* —— Custom select triggers (native option menus are OS-limited) —— */
-select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise),
+select:not([multiple]):not(.complication-graph-select),
 .create-input:is(select),
 .home-settings-select,
 .tracking-chart-select,
@@ -1134,7 +1176,7 @@ select:not([multiple]):not(.complication-graph-select):not(.complication-leaderb
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise):hover,
+select:not([multiple]):not(.complication-graph-select):hover,
 .create-input:is(select):hover,
 .home-settings-select:hover,
 .tracking-chart-select:hover,
@@ -1143,8 +1185,8 @@ select:not([multiple]):not(.complication-graph-select):not(.complication-leaderb
     border-color: color-mix(in srgb, var(--accent, #ff5a1f) 45%, var(--border-mid, #555));
 }
 
-select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise):focus,
-select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise):focus-visible,
+select:not([multiple]):not(.complication-graph-select):focus,
+select:not([multiple]):not(.complication-graph-select):focus-visible,
 .create-input:is(select):focus,
 .home-settings-select:focus,
 .tracking-chart-select:focus,
@@ -1165,12 +1207,12 @@ select:not([multiple]) option,
     color: var(--text-primary, #f4f4f5);
 }
 
-html[data-theme="light"] select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise),
+html[data-theme="light"] select:not([multiple]):not(.complication-graph-select),
 html[data-theme="light"] .create-input:is(select),
 html[data-theme="light"] .home-settings-select,
 html[data-theme="light"] .tracking-chart-select,
 html[data-theme="light"] .tracking-input:is(select),
-html[data-theme="mono-light"] select:not([multiple]):not(.complication-graph-select):not(.complication-leaderboard-exercise),
+html[data-theme="mono-light"] select:not([multiple]):not(.complication-graph-select),
 html[data-theme="mono-light"] .create-input:is(select),
 html[data-theme="mono-light"] .home-settings-select,
 html[data-theme="mono-light"] .tracking-chart-select,

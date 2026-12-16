@@ -7,7 +7,7 @@
   var USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
   var QUESTIONNAIRE_STEPS = 8;
   var REFINE_MODE = /(?:^|[?&])refine=1(?:&|$)/.test(window.location.search || '');
-  var REFINE_RETURN_PATH = '/customize';
+  var REFINE_RETURN_PATH = '/you';
   var REFINE_SLIDE_KEYS = [
     'small-goals',
     'big-goals',
@@ -19,7 +19,7 @@
     'try-reason',
     'thanks',
   ];
-  /** First-run: identity only. Training prefs live on /customize + settings. */
+  /** First-run: identity only. Training prefs live on /you + Settings. */
   var IDENTITY_SLIDE_KEYS = ['welcome', 'basic', 'dob', 'thanks'];
 
   var EXPERIENCE_VALUES = ['beginner', 'intermediate', 'advanced'];
@@ -1095,7 +1095,7 @@
       dest = '/home';
       if (thanksSubtitle) {
         thanksSubtitle.textContent =
-          'You\'re in. Tune equipment, schedule, and goals anytime in User settings…';
+          'You\'re in. Tune equipment, schedule, and goals anytime under You…';
       }
     } else if (thanksSubtitle) {
       thanksSubtitle.textContent = 'Taking you back to your settings…';

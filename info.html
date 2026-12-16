@@ -22,7 +22,6 @@
     <link rel="stylesheet" href="/css/surveys.css">
     <link rel="stylesheet" href="/css/versions.css">
     <link rel="stylesheet" href="/css/info.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
 </head>
 <body class="info-page" data-current-page="info">
     <aside class="site-sidebar" id="site-sidebar" aria-label="Main navigation">
@@ -31,15 +30,6 @@
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <span class="sidebar-label">Settings</span>
             </button>
@@ -47,11 +37,16 @@
     </aside>
     <div class="main-wrap">
         <main class="info-main">
-            <header class="info-hero">
-                <p class="info-eyebrow">Strongman AI · v1.3</p>
-                <h1 class="info-title">How to use Strongman AI</h1>
-                <p class="info-lead">Everything you need to set up your profile, log training, use Rocky, and climb the leaderboards — updated for v1.3.</p>
-            </header>
+            <div class="app-page-title-chrome" data-app-page-title-chrome>
+                <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+                <div class="app-page-title-chrome__inner">
+                    <header class="info-hero app-page-title-chrome__heading">
+                        <p class="info-eyebrow">Strongman AI · v1.3</p>
+                        <h1 class="info-title" data-app-page-title>How to use Strongman AI</h1>
+                        <p class="info-lead">Everything you need to set up your profile, log training, and use Rocky — updated for v1.3.</p>
+                    </header>
+                </div>
+            </div>
 
             <section class="info-section" aria-labelledby="info-start-heading">
                 <h2 class="info-section-title" id="info-start-heading">Start here</h2>
@@ -59,15 +54,15 @@
                     <div class="info-step">
                         <span class="info-step-num">1</span>
                         <div class="info-step-body">
-                            <strong>Complete User settings</strong>
-                            <span>Open <em>You → User settings</em> for your account, main goal, and school-night / weekend session caps. If you compete, add each sport with practice nights, game or meet days, and season phase — Rocky plans around your real schedule, not a generic template.</span>
+                            <strong>Complete your setup under You</strong>
+                            <span>Open <em>You</em> for your account, main goal, and school-night / weekend session caps. If you compete, add each sport with practice nights, game or meet days, and season phase — Rocky plans around your real schedule, not a generic template.</span>
                         </div>
                     </div>
                     <div class="info-step">
                         <span class="info-step-num">2</span>
                         <div class="info-step-body">
                             <strong>Build your weekly split in Log</strong>
-                            <span>Go to <em>Log → Workout split</em> (<a href="/log#split">open split editor</a>). Tap each day to add exercises, save routines Rocky sends you, and switch between saved splits. User settings is for sports and goals — your split lives in Log.</span>
+                            <span>Go to <em>Log → Workout split</em> (<a href="/log#split">open split editor</a>). Tap each day to add exercises, save routines Rocky sends you, and switch between saved splits. You is for sports and goals — your split lives in Log.</span>
                         </div>
                     </div>
                     <div class="info-step">
@@ -80,20 +75,20 @@
                     <div class="info-step">
                         <span class="info-step-num">4</span>
                         <div class="info-step-body">
-                            <strong>Chat with Rocky</strong>
-                            <span>Ask for session ideas, form cues, or game-day adjustments. Be specific: sport, time available, equipment, and how you feel. Rocky can generate full workouts and save routines straight to your split library.</span>
+                            <strong>Check your stats</strong>
+                            <span>Open <a href="/stats">Stats</a> for volume, peak load, estimated 1RM, and session frequency charts built from your logged sets.</span>
                         </div>
                     </div>
                     <div class="info-step">
                         <span class="info-step-num">5</span>
                         <div class="info-step-body">
-                            <strong>Check Rank and Home</strong>
-                            <span><em>Rank</em> has three leaderboards — Exercises (search a lift), Streak (logging consistency), and Times (pick sport, distance, and event). Home shows streaks, split-day nudges, and Rocky setup alerts when something is missing.</span>
+                            <strong>Check Home</strong>
+                            <span>Home shows streaks, split-day nudges, and setup alerts when something is missing.</span>
                         </div>
                     </div>
                 </div>
                 <div class="info-links">
-                    <a href="/customize" class="info-link-btn">Open User settings</a>
+                    <a href="/you" class="info-link-btn">Open You</a>
                     <a href="/log#split" class="info-link-btn info-link-btn--ghost">Edit workout split</a>
                     <a href="/learn" class="info-link-btn info-link-btn--ghost">New to working out?</a>
                     <a href="/home" class="info-link-btn info-link-btn--ghost">Back to Home</a>
@@ -101,7 +96,7 @@
             </section>
 
             <section class="info-section" aria-labelledby="info-user-settings-heading">
-                <h2 class="info-section-title" id="info-user-settings-heading">User settings (under You)</h2>
+                <h2 class="info-section-title" id="info-user-settings-heading">You — account &amp; training</h2>
                 <ul>
                     <li><strong>Account</strong> — name, username, and profile basics</li>
                     <li><strong>Sports schedule</strong> — add one or more sports; for each, set school vs club, practice nights, game/meet days, and in-season vs off-season</li>
@@ -109,40 +104,28 @@
                     <li><strong>Known notes</strong> — injuries, preferences, or anything Rocky should remember every time</li>
                     <li><strong>Weekly split</strong> — not here; use <a href="/log#split">Log → Workout split</a> instead</li>
                 </ul>
-                <p>Rocky setup alerts on Home, User settings, and Coach will nudge you if sports or schedule details are still missing.</p>
+                <p>Setup alerts on Home and You will nudge you if sports or schedule details are still missing.</p>
             </section>
 
             <section class="info-section" aria-labelledby="info-log-heading">
-                <h2 class="info-section-title" id="info-log-heading">Log — workouts, progress, and splits</h2>
+                <h2 class="info-section-title" id="info-log-heading">Log — workouts, timeline, and splits</h2>
                 <ul>
                     <li><strong>Today’s workout</strong> — log sets, reps, and weight; use workout mode for a focused full-screen session</li>
-                    <li><strong>Progress</strong> — charts, load insights, progressive overload hints, and personal-best history</li>
+                    <li><strong>Timeline</strong> — past sessions, PRs, and notes in one feed</li>
                     <li><strong>Personal bests</strong> — running times, swimming times (with course), and weightlifting PRs; share sticker graphics to Instagram after saving</li>
-                    <li><strong>Workout split</strong> — weekly day-by-day exercise plan; save AI routines from Coach directly into your split library</li>
-                    <li><strong>Competitions</strong> — track head-to-head challenges from the Progress tab; full competition management lives on Rank</li>
+                    <li><strong>Workout split</strong> — weekly day-by-day exercise plan; save and switch between routines in your split library</li>
+                    <li><strong>Competitions</strong> — after a workout, Log can check you in on an active challenge</li>
                 </ul>
-            </section>
-
-            <section class="info-section" aria-labelledby="info-rank-heading">
-                <h2 class="info-section-title" id="info-rank-heading">Rank — leaderboards &amp; competitions</h2>
-                <ul>
-                    <li><strong>Exercises</strong> — search a registered lift; ranks show intensity, weight, and reps in your preferred units</li>
-                    <li><strong>Streak</strong> — longest logging streak; no filters, loads automatically</li>
-                    <li><strong>Times</strong> — pick sport (running or swimming), distance, and event; your last selection saves to your profile</li>
-                    <li><strong>Filters</strong> — Global, Friends, or Followers on each board (Friends/Followers require sign-in)</li>
-                    <li><strong>Competitions</strong> — start or join challenges with other athletes; ongoing and finished lists at the bottom of Rank</li>
-                </ul>
-                <p>Public leaderboards are viewable without an account at <a href="/leaderboards">/leaderboards</a>.</p>
             </section>
 
             <section class="info-section" aria-labelledby="info-optimal-heading">
                 <h2 class="info-section-title" id="info-optimal-heading">Use it optimally</h2>
                 <ul>
-                    <li><strong>Be honest about time.</strong> School-night and weekend caps in User settings keep sessions realistic.</li>
+                    <li><strong>Be honest about time.</strong> School-night and weekend caps under You keep sessions realistic.</li>
                     <li><strong>List lifts you care about.</strong> Favorite movements help Log suggest overload on the exercises that matter to you.</li>
-                    <li><strong>Log consistently.</strong> Three sessions beat one perfect week — Rocky’s callouts and streak leaderboards get sharper with data.</li>
-                    <li><strong>Separate Settings from User settings.</strong> Settings (sidebar menu) is for theme, units, notifications, and Labs. User settings (under You) is for you as an athlete.</li>
-                    <li><strong>Refine your profile anytime.</strong> Use <a href="/init?refine=1">init refine</a> to revisit onboarding questions, or edit directly in User settings.</li>
+                    <li><strong>Log consistently.</strong> Three sessions beat one perfect week — Rocky’s callouts get sharper with data.</li>
+                    <li><strong>Separate Settings from You.</strong> Settings (sidebar menu) is for theme, units, notifications, and Labs. You is for account details and training context.</li>
+                    <li><strong>Refine your setup anytime.</strong> Use <a href="/init?refine=1">init refine</a> to revisit onboarding questions, or edit directly under You.</li>
                     <li><strong>Experimental mode</strong> in Settings → Labs unlocks in-progress features. Turn it on only if you’re okay with rough edges.</li>
                     <li><strong>Share feedback.</strong> The <a href="/surveys">Surveys hub</a> covers bug reports, exercise requests, and roadmap input.</li>
                 </ul>
@@ -160,11 +143,10 @@
             <section class="info-section" aria-labelledby="info-nav-heading">
                 <h2 class="info-section-title" id="info-nav-heading">Where things live</h2>
                 <ul>
-                    <li><strong>Home</strong> — dashboard, stats, streak callouts, split-day nudges, and Rocky setup alerts</li>
-                    <li><strong>Log</strong> — today’s workout, progress charts, personal bests, and weekly split editor</li>
-                    <li><strong>Coach</strong> — chat with Rocky; apply or save generated workouts</li>
-                    <li><strong>Rank</strong> — exercise, streak, and times leaderboards plus competitions</li>
-                    <li><strong>You</strong> — public profile, achievements, and Instagram stickers; User settings via the profile menu</li>
+                    <li><strong>Home</strong> — dashboard, streak callouts, split-day nudges, and setup alerts</li>
+                    <li><strong>Log</strong> — today’s workout, timeline, personal bests, and weekly split editor</li>
+                    <li><strong>Stats</strong> — strength charts, volume, peak load, and progress photos</li>
+                    <li><strong>You</strong> — account, sports schedule, goals, session caps, and training preferences</li>
                     <li><strong>Settings</strong> — theme, units, notifications, guide link, and Labs (experimental mode)</li>
                     <li><strong>Guide</strong> — this page (<a href="/info">/info</a>)</li>
                     <li><strong>Surveys</strong> — feedback and feature requests (<a href="/surveys">/surveys</a>)</li>
@@ -198,15 +180,7 @@
                 <button type="button" class="home-settings-close" id="home-settings-close" aria-label="Close settings">×</button>
             </header>
             <div class="home-settings-body">
-                <p class="settings-hub-intro">Theme, notifications, and app preferences. Account and training details live in User settings.</p>
-                <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <div class="home-settings-theme-row settings-theme-pills" role="group" aria-label="Color theme">
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
-                </section>
+                <p class="settings-hub-intro">Notifications and app preferences. Account and training details live under You.</p>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-units-heading">
                     <h3 class="home-settings-section-title" id="settings-units-heading">Units</h3>
                     <select id="settings-units-select" class="home-settings-select settings-buddy-select">
@@ -251,10 +225,8 @@
     <script src="/shared/version-catalog.js"></script>
     <script src="/shared/api.js"></script>
     <script src="/shared/notification-bell.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/push-client.js"></script>
     <script src="/shared/settings-popup.js"></script>

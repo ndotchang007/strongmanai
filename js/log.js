@@ -14,13 +14,22 @@
     });
   }
 
-  var tabSplit = document.getElementById('create-tab-split');
+  var tabSplit = null;
+  var scheduleBtn = document.getElementById('log-schedule-btn');
+  var routineBackBtn = document.getElementById('log-routine-back');
   var panelWorkout = document.getElementById('create-panel-workout');
   var panelTracking = document.getElementById('create-panel-tracking');
   var panelSplit = document.getElementById('create-panel-split');
   var progressShell = document.getElementById('create-progress-shell');
   var gotoProgressLink = document.getElementById('create-goto-progress-link');
   var primaryTrackingTabs = document.querySelectorAll('.tracking-mode-tabs .tracking-mode-tab');
+  var logHomeStage = document.getElementById('log-home-stage');
+  var tabLayout = document.getElementById('tracking-tab-layout');
+  var LOG_VIEW_KEY = 'strongman-log-view';
+  var logCalCursor = new Date();
+  logCalCursor.setDate(1);
+  logCalCursor.setHours(0, 0, 0, 0);
+  var logCalSelectedYmd = null;
 
   function applySplitAutofillFromPicker() {
     var WS = window.WorkoutSplit;
@@ -245,7 +254,7 @@
     var h = (location.hash || '').replace(/^#/, '');
     if (h === 'archive' || h === 'history' || h === 'prs' || h === 'pr') return 'archive';
     if (h === 'stats' || h === 'progress' || h === 'tracking') return 'stats';
-    return 'stats';
+    return 'archive';
   }
 
   function activateTrackingSubPanel(key) {
@@ -254,18 +263,393 @@
     }
   }
 
-  function syncPrimaryTabState(mode, trackingPanel) {
+  function syncPrimaryTabState(mode) {
     var isSplit = mode === 'split';
     primaryTrackingTabs.forEach(function (tab) {
-      var key = tab.getAttribute('data-tracking-panel');
-      var on = !isSplit && key === trackingPanel;
-      tab.classList.toggle('active', on);
-      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.classList.toggle('active', false);
+      tab.setAttribute('aria-selected', 'false');
     });
-    if (tabSplit) {
-      tabSplit.classList.toggle('active', isSplit);
-      tabSplit.setAttribute('aria-selected', isSplit ? 'true' : 'false');
+    if (scheduleBtn) {
+      scheduleBtn.classList.toggle('is-active', isSplit);
+      scheduleBtn.setAttribute('aria-expanded', isSplit ? 'true' : 'false');
     }
+    if (logHomeStage) {
+      logHomeStage.hidden = !!isSplit;
+    }
+    var logChrome = document.getElementById('log-page-title-chrome');
+    if (logChrome) {
+      logChrome.hidden = false;
+    }
+    if (window.PageTitleChrome) {
+      if (isSplit) {
+        window.PageTitleChrome.setTitle('Routine');
+        if (logChrome && scheduleBtn && scheduleBtn.parentElement) {
+          scheduleBtn.parentElement.hidden = isSplit;
+        }
+      } else {
+        window.PageTitleChrome.setTitle('Training Log');
+        if (scheduleBtn && scheduleBtn.parentElement) {
+          scheduleBtn.parentElement.hidden = false;
+        }
+      }
+      window.PageTitleChrome.refresh();
+    }
+  }
+
+  function showLogBrowse() {
+    var cal = document.getElementById('log-view-calendar');
+    var cards = document.getElementById('log-view-cards');
+    if (cal) cal.hidden = false;
+    if (cards) cards.hidden = false;
+    if (tabLayout) tabLayout.setAttribute('data-log-view', 'combined');
+    var titleEl = document.getElementById('log-browse-title');
+    if (titleEl) titleEl.textContent = 'Training Log';
+    if (window.TrackingUI && typeof window.TrackingUI.setActivePanel === 'function') {
+      window.TrackingUI.setActivePanel('archive');
+    }
+    renderLogCalendar();
+  }
+
+  function scrollToLogTimeline() {
+    var cards = document.getElementById('log-view-cards');
+    if (cards && typeof cards.scrollIntoView === 'function') {
+      cards.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function toYmd(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function logCalendarDayBucket(type) {
+    if (type === 'pr') return 'pr';
+    if (type === 'workout') return 'workout';
+    if (type === 'injury' || type === 'problem') return 'injury';
+    return 'note';
+  }
+
+  function collectLogEntryDayTypes() {
+    var map = {};
+    function bump(ymd, type) {
+      var key = String(ymd || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      if (!map[key]) map[key] = { workout: false, pr: false, note: false, injury: false };
+      map[key][logCalendarDayBucket(type)] = true;
+    }
+    var sessions = WL && typeof WL.getSessions === 'function' ? WL.getSessions() : [];
+    if (window.TrainingTimeline && typeof window.TrainingTimeline.collectEvents === 'function') {
+      window.TrainingTimeline.collectEvents(sessions).forEach(function (ev) {
+        bump(ev && ev.date, (ev && ev.type) || 'note');
+      });
+    } else {
+      sessions.forEach(function (s) {
+        bump(s && s.date, 'workout');
+      });
+    }
+    var PR = window.PRLog;
+    if (PR && typeof PR.getRecords === 'function') {
+      PR.getRecords().forEach(function (rec) {
+        bump(rec && rec.date, 'pr');
+      });
+    }
+    return map;
+  }
+
+  function collectLogEntryDates() {
+    var types = collectLogEntryDayTypes();
+    var map = {};
+    Object.keys(types).forEach(function (ymd) {
+      var t = types[ymd];
+      map[ymd] =
+        (t.workout ? 1 : 0) + (t.pr ? 1 : 0) + (t.note ? 1 : 0) + (t.injury ? 1 : 0);
+    });
+    return map;
+  }
+
+  function eventsForDay(ymd) {
+    var key = String(ymd || '').slice(0, 10);
+    var sessions = WL && typeof WL.getSessions === 'function' ? WL.getSessions() : [];
+    var events = [];
+    if (window.TrainingTimeline && typeof window.TrainingTimeline.collectEvents === 'function') {
+      events = window.TrainingTimeline.collectEvents(sessions);
+    } else {
+      events = sessions.map(function (s) {
+        return {
+          id: 'workout_' + (s.id || s.date),
+          type: 'workout',
+          date: s.date,
+          title: (s && (s.title || s.splitName || s.split)) || 'Workout',
+          detail: '',
+          session: s,
+        };
+      });
+    }
+    var PR = window.PRLog;
+    if (PR && typeof PR.getRecords === 'function') {
+      PR.getRecords().forEach(function (rec) {
+        events.push({
+          id: 'pr_' + (rec.id || rec.clientId || rec.date),
+          type: 'pr',
+          date: String(rec.date || '').slice(0, 10),
+          title: rec.eventLabel || 'Personal record',
+          detail: rec.valueDisplay || '',
+          pr: rec,
+        });
+      });
+    }
+    return events
+      .filter(function (ev) {
+        return String((ev && ev.date) || '').slice(0, 10) === key;
+      })
+      .sort(function (a, b) {
+        return (b.at || 0) - (a.at || 0);
+      });
+  }
+
+  function updateLogWeekMeta(counts) {
+    var el = document.getElementById('log-week-meta-entries');
+    var scopeEl = document.getElementById('log-week-meta-scope');
+    if (!el) return;
+    var y = logCalCursor.getFullYear();
+    var m = logCalCursor.getMonth();
+    var n = 0;
+    Object.keys(counts || {}).forEach(function (ymd) {
+      var p = ymd.split('-');
+      if (p.length !== 3) return;
+      if (parseInt(p[0], 10) === y && parseInt(p[1], 10) - 1 === m) n += 1;
+    });
+    el.textContent = n + ' entr' + (n === 1 ? 'y' : 'ies');
+    if (!scopeEl) return;
+    var now = new Date();
+    if (y === now.getFullYear() && m === now.getMonth()) {
+      scopeEl.textContent = 'this month';
+      return;
+    }
+    var scope = m + 1 + '/' + y;
+    try {
+      scope = logCalCursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    } catch (e) {}
+    scopeEl.textContent = 'in ' + scope;
+  }
+
+  function dateFromYmd(ymd) {
+    var p = String(ymd || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatDayHeading(ymd) {
+    var d = dateFromYmd(ymd);
+    if (!d) return ymd || '';
+    var opts = { month: 'long', day: 'numeric' };
+    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+    try {
+      return d.toLocaleDateString(undefined, opts);
+    } catch (e) {
+      return ymd;
+    }
+  }
+
+  function dayEventGroupLabel(ev) {
+    if (ev.type === 'workout') return 'Workout';
+    if (ev.type === 'pr') {
+      var PR = window.PRLog;
+      if (PR && typeof PR.disciplineLabel === 'function' && ev.pr) {
+        return PR.disciplineLabel(ev.pr.discipline) + ' PR';
+      }
+      return 'Personal record';
+    }
+    if (window.TrainingTimeline && typeof window.TrainingTimeline.typeMeta === 'function') {
+      var meta = window.TrainingTimeline.typeMeta(ev.type);
+      if (meta && meta.label) return meta.label;
+    }
+    return ev.type ? String(ev.type).replace(/_/g, ' ') : 'Note';
+  }
+
+  function groupDayEvents(events) {
+    var order = [];
+    var byLabel = {};
+    events.forEach(function (ev) {
+      var label = dayEventGroupLabel(ev);
+      if (!byLabel[label]) {
+        byLabel[label] = { label: label, type: ev.type, events: [] };
+        order.push(byLabel[label]);
+      }
+      byLabel[label].events.push(ev);
+    });
+    var rank = function (group) {
+      if (group.type === 'workout') return 0;
+      if (group.type === 'pr') return 1;
+      return 2;
+    };
+    return order.sort(function (a, b) {
+      return rank(a) - rank(b);
+    });
+  }
+
+  function buildDayEntryButton(ev) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'log-cal-entry';
+    btn.setAttribute('data-entry-id', ev.id || '');
+    btn.setAttribute('data-entry-type', ev.type || '');
+
+    var title = document.createElement('span');
+    title.className = 'log-cal-entry-title';
+    title.textContent = ev.title || 'Entry';
+    btn.appendChild(title);
+
+    if (ev.detail) {
+      var detail = document.createElement('span');
+      detail.className = 'log-cal-entry-detail';
+      detail.textContent = ev.detail;
+      btn.appendChild(detail);
+    }
+
+    btn.addEventListener('click', function () {
+      scrollToLogTimeline();
+    });
+    return btn;
+  }
+
+  function renderLogCalDayDetail(ymd) {
+    var panel = document.getElementById('log-cal-day-detail');
+    var title = document.getElementById('log-cal-day-detail-title');
+    var list = document.getElementById('log-cal-day-detail-list');
+    var empty = document.getElementById('log-cal-day-detail-empty');
+    var emptyText = document.getElementById('log-cal-day-detail-empty-text');
+    var todayBtn = document.getElementById('log-cal-day-detail-clear');
+    if (!panel || !list) return;
+    if (!ymd) {
+      panel.hidden = true;
+      list.innerHTML = '';
+      if (empty) empty.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    var todayYmd = toYmd(new Date());
+    var key = ymd;
+    var isToday = key === todayYmd;
+    if (title) title.textContent = formatDayHeading(key);
+    if (todayBtn) todayBtn.hidden = isToday;
+
+    var events = eventsForDay(key);
+    list.innerHTML = '';
+    if (!events.length) {
+      if (emptyText) {
+        emptyText.textContent = isToday ? 'No entries today.' : 'No entries on this day.';
+      }
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    groupDayEvents(events).forEach(function (group) {
+      var section = document.createElement('div');
+      section.className = 'log-cal-day-group';
+
+      var kindClass =
+        group.type === 'pr'
+          ? 'log-cal-entry-kind--pr'
+          : group.type === 'workout'
+            ? 'log-cal-entry-kind--workout'
+            : group.type === 'injury' || group.type === 'problem'
+              ? 'log-cal-entry-kind--injury'
+              : 'log-cal-entry-kind--note';
+      var heading = document.createElement('p');
+      heading.className = 'log-cal-entry-kind ' + kindClass;
+      heading.textContent = group.label;
+      section.appendChild(heading);
+
+      group.events.forEach(function (ev) {
+        section.appendChild(buildDayEntryButton(ev));
+      });
+      list.appendChild(section);
+    });
+  }
+
+  function renderLogCalendar() {
+    var root = document.getElementById('log-calendar');
+    var labelEl = document.getElementById('log-cal-month-label');
+    if (!root) return;
+    var dayTypes = collectLogEntryDayTypes();
+    var counts = {};
+    Object.keys(dayTypes).forEach(function (ymd) {
+      var t = dayTypes[ymd];
+      counts[ymd] =
+        (t.workout ? 1 : 0) + (t.pr ? 1 : 0) + (t.note ? 1 : 0) + (t.injury ? 1 : 0);
+    });
+    updateLogWeekMeta(counts);
+    var year = logCalCursor.getFullYear();
+    var month = logCalCursor.getMonth();
+    if (labelEl) {
+      try {
+        labelEl.textContent = logCalCursor.toLocaleDateString(undefined, {
+          month: 'long',
+          year: 'numeric',
+        });
+      } catch (e) {
+        labelEl.textContent = month + 1 + '/' + year;
+      }
+    }
+    var first = new Date(year, month, 1);
+    var startPad = first.getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var todayYmd = toYmd(new Date());
+    root.innerHTML = '';
+    var totalCells = Math.ceil((startPad + daysInMonth) / 7) * 7;
+    var dayNum = 1;
+    for (var i = 0; i < totalCells; i++) {
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'log-cal-day';
+      cell.setAttribute('role', 'gridcell');
+      if (i < startPad || dayNum > daysInMonth) {
+        cell.classList.add('is-outside');
+        cell.disabled = true;
+        cell.innerHTML = '<span class="log-cal-day-num"></span>';
+        root.appendChild(cell);
+        continue;
+      }
+      var ymd = year + '-' + pad2(month + 1) + '-' + pad2(dayNum);
+      cell.setAttribute('data-ymd', ymd);
+      cell.setAttribute('aria-label', ymd);
+      if (ymd === todayYmd) cell.classList.add('is-today');
+      if (ymd === logCalSelectedYmd) {
+        cell.classList.add('is-selected');
+        cell.setAttribute('aria-selected', 'true');
+      }
+      var types = dayTypes[ymd] || {};
+      var hasAny = !!(types.workout || types.pr || types.note || types.injury);
+      if (hasAny) cell.classList.add('has-entries');
+      var dotsHtml = '';
+      if (types.workout) dotsHtml += '<span class="log-cal-dot log-cal-dot--workout"></span>';
+      if (types.pr) dotsHtml += '<span class="log-cal-dot log-cal-dot--pr"></span>';
+      if (types.injury) dotsHtml += '<span class="log-cal-dot log-cal-dot--injury"></span>';
+      if (types.note) dotsHtml += '<span class="log-cal-dot log-cal-dot--note"></span>';
+      cell.innerHTML =
+        '<span class="log-cal-day-num">' +
+        dayNum +
+        '</span><span class="log-cal-day-dots" aria-hidden="true">' +
+        dotsHtml +
+        '</span>';
+      cell.addEventListener(
+        'click',
+        (function (dayKey) {
+          return function () {
+            logCalSelectedYmd = logCalSelectedYmd === dayKey ? null : dayKey;
+            renderLogCalendar();
+          };
+        })(ymd)
+      );
+      root.appendChild(cell);
+      dayNum += 1;
+    }
+    renderLogCalDayDetail(logCalSelectedYmd);
   }
 
   function setMode(mode, opts) {
@@ -273,7 +657,7 @@
     var isWorkout = mode === 'workout';
     var isTracking = mode === 'tracking' || isWorkout;
     var isSplit = mode === 'split';
-    var trackingPanel = opts.trackingPanel || trackingSubPanelFromHash() || 'stats';
+    var trackingPanel = opts.trackingPanel || trackingSubPanelFromHash() || 'archive';
     var leavingSplit = panelSplit && !panelSplit.hidden && !isSplit;
     if (
       leavingSplit &&
@@ -300,13 +684,16 @@
       panelSplit.hidden = !isSplit;
     }
 
-    syncPrimaryTabState(isSplit ? 'split' : 'tracking', trackingPanel);
+    syncPrimaryTabState(isSplit ? 'split' : 'tracking');
 
     if (isWorkout) {
       applySplitAutofillFromPicker();
     }
     if (isTracking) {
       activateTrackingSubPanel(trackingPanel);
+      if (!isWorkout) {
+        showLogBrowse();
+      }
     }
     if (isSplit) {
       if (window.WorkoutSplit && window.WorkoutSplit.markAllSplitsSeen) {
@@ -320,7 +707,7 @@
 
   function applyHashToMode() {
     var h = location.hash;
-    if (h === '#split') {
+    if (h === '#split' || h === '#schedule' || h === '#routine') {
       setMode('split');
       return;
     }
@@ -328,38 +715,75 @@
       setMode('workout');
       return;
     }
-    if (
-      h === '#stats' ||
-      h === '#archive' ||
-      h === '#history' ||
-      h === '#prs' ||
-      h === '#pr' ||
-      h === '#progress' ||
-      h === '#tracking'
-    ) {
-      setMode('tracking', { trackingPanel: trackingSubPanelFromHash() });
+    if (h === '#stats' || h === '#progress' || h === '#tracking') {
+      window.location.replace('/stats' + location.search);
       return;
     }
-    setMode('tracking', { trackingPanel: 'stats' });
+    if (h === '#cards' || h === '#archive' || h === '#history' || h === '#prs' || h === '#pr') {
+      setMode('tracking', { trackingPanel: 'archive' });
+      scrollToLogTimeline();
+      return;
+    }
+    if (h === '#calendar') {
+      setMode('tracking', { trackingPanel: 'archive' });
+      showLogBrowse();
+      return;
+    }
+    setMode('tracking', { trackingPanel: 'archive' });
+    showLogBrowse();
   }
 
   if (gotoProgressLink) {
     gotoProgressLink.addEventListener('click', function (e) {
       e.preventDefault();
       setMode('tracking', { trackingPanel: 'archive' });
-      if (history.replaceState) {
-        history.replaceState(null, '', location.pathname + location.search + '#archive');
-      }
+      scrollToLogTimeline();
     });
   }
-  if (tabSplit) {
-    tabSplit.addEventListener('click', function () {
+  if (scheduleBtn) {
+    scheduleBtn.addEventListener('click', function () {
       setMode('split');
       if (history.replaceState) {
-        history.replaceState(null, '', location.pathname + location.search + '#split');
+        history.replaceState(null, '', location.pathname + location.search + '#schedule');
       }
     });
   }
+  if (routineBackBtn) {
+    routineBackBtn.addEventListener('click', function () {
+      setMode('tracking', { trackingPanel: 'archive' });
+      showLogBrowse();
+    });
+  }
+  var calPrev = document.getElementById('log-cal-prev');
+  var calNext = document.getElementById('log-cal-next');
+  if (calPrev) {
+    calPrev.addEventListener('click', function () {
+      logCalCursor.setMonth(logCalCursor.getMonth() - 1);
+      renderLogCalendar();
+    });
+  }
+  if (calNext) {
+    calNext.addEventListener('click', function () {
+      logCalCursor.setMonth(logCalCursor.getMonth() + 1);
+      renderLogCalendar();
+    });
+  }
+  var calToday = document.getElementById('log-cal-day-detail-clear');
+  if (calToday) {
+    calToday.addEventListener('click', function () {
+      var now = new Date();
+      logCalSelectedYmd = toYmd(now);
+      logCalCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+      renderLogCalendar();
+    });
+  }
+  ['strongman:training-synced', 'strongman:timeline-updated', 'strongman:workout-saved'].forEach(
+    function (evtName) {
+      window.addEventListener(evtName, function () {
+        renderLogCalendar();
+      });
+    }
+  );
 
   window.CreateUI = {
     setMode: setMode,
@@ -559,8 +983,10 @@
   }
 
   function switchToSplitTab() {
-    var tab = document.getElementById('create-tab-split');
-    if (tab) tab.click();
+    setMode('split');
+    if (history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search + '#schedule');
+    }
   }
 
   function tryImportSharedSplitFromHash() {

@@ -295,6 +295,14 @@
 
   function buildDom() {
     if (document.getElementById('notif-bell-root')) return;
+
+    // Dock into page header tools when present. On the home dashboard the
+    // header tools were removed intentionally — skip the floating fallback.
+    var tools = document.querySelector('.dash-plan-tools');
+    if (!tools && document.body.getAttribute('data-current-page') === 'home') {
+      return;
+    }
+
     root = document.createElement('div');
     root.id = 'notif-bell-root';
     root.className = 'notif-bell-root';
@@ -316,9 +324,6 @@
       '<ul class="notif-bell-list" id="notif-bell-list"></ul>' +
       '</div>';
 
-    // Dock into the page header tools when the page has one, so the bell sits
-    // beside the settings button instead of floating over the content.
-    var tools = document.querySelector('.dash-plan-tools');
     if (tools) {
       tools.appendChild(root);
     } else {
@@ -376,6 +381,7 @@
 
   function init() {
     buildDom();
+    if (!root) return;
     ensureAppNotificationsLoaded(function () {
       loadAppNotifications();
       setBadgeCount(totalCount());

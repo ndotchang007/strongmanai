@@ -1,26 +1,38 @@
 (function () {
   var welcomeEl = document.getElementById('home-welcome-title');
-  var planDateEl = document.getElementById('dash-plan-date');
   var athleteContextEl = document.getElementById('dash-athlete-context');
   var countdownsEl = document.getElementById('dash-countdowns');
   var sportTipEl = document.getElementById('dash-sport-tip');
   var startBtn = document.getElementById('dash-start-workout');
   var startHintEl = document.getElementById('dash-start-hint');
   var workoutTitleEl = document.getElementById('dash-comp-workout-title');
+  var createWorkoutTitleEl = document.getElementById('dash-create-workout-title');
+  var todayBlurbEl = document.getElementById('dash-today-blurb');
+  var todayOptionsEl = document.getElementById('dash-today-options');
   var coachTip1TitleEl = document.getElementById('dash-coach-tip-1-title');
-  var coachTip1BodyEl = document.getElementById('dash-coach-tip-1-body');
+  var coachTip1ProblemEl = document.getElementById('dash-coach-tip-1-problem');
+  var coachTip1FixEl = document.getElementById('dash-coach-tip-1-fix');
+  var coachTip1ActionEl = document.getElementById('dash-coach-tip-1-action');
   var coachTip2TitleEl = document.getElementById('dash-coach-tip-2-title');
-  var coachTip2BodyEl = document.getElementById('dash-coach-tip-2-body');
+  var coachTip2ProblemEl = document.getElementById('dash-coach-tip-2-problem');
+  var coachTip2FixEl = document.getElementById('dash-coach-tip-2-fix');
+  var coachTip2ActionEl = document.getElementById('dash-coach-tip-2-action');
+  var FOCUS_MUSCLES = {
+    push: ['chest', 'shoulders', 'triceps'],
+    pull: ['back', 'biceps', 'rear delts'],
+    legs: ['quads', 'hamstrings', 'glutes', 'calves'],
+    lower: ['quads', 'hamstrings', 'glutes', 'calves'],
+    upper: ['chest', 'back', 'shoulders', 'arms'],
+    arms: ['biceps', 'triceps'],
+    chest: ['chest', 'triceps'],
+    back: ['back', 'biceps'],
+    shoulders: ['shoulders', 'triceps'],
+    full: ['chest', 'back', 'legs', 'shoulders'],
+    'full body': ['chest', 'back', 'legs', 'shoulders'],
+  };
   var dailyRootEl = document.getElementById('dash-daily-root');
   var rockyBannerEl = document.getElementById('dash-rocky-banner');
   var heroDurationEl = document.getElementById('dash-hero-duration');
-  var weekStripEl = document.getElementById('dash-week-strip');
-  var ringFillEl = document.getElementById('dash-week-ring-fill');
-  var ringPctEl = document.getElementById('dash-week-ring-pct');
-  var statusTitleEl = document.getElementById('dash-status-title');
-  var statusSubEl = document.getElementById('dash-status-sub');
-  var statusPillEl = document.getElementById('dash-status-pill');
-  var RING_C = 2 * Math.PI * 32;
 
   function sessionDateKey(s) {
     if (s && s.date) return String(s.date).slice(0, 10);
@@ -101,14 +113,27 @@
     var weekCount = 0;
     var weekSets = 0;
     var dayKeys = {};
+    var weekDayKeys = currentWeekDayKeys();
+    var weekKeySet = {};
+    weekDayKeys.forEach(function (k) {
+      weekKeySet[k] = true;
+    });
+    var weekSetsByDay = {};
+    weekDayKeys.forEach(function (k) {
+      weekSetsByDay[k] = 0;
+    });
 
     (sessions || []).forEach(function (s) {
       var ts = sessionTimestamp(s);
       var key = sessionDateKey(s);
+      var sets = countSetsInSession(s);
       if (key) dayKeys[key] = true;
+      if (key && weekKeySet[key]) {
+        weekSetsByDay[key] = (weekSetsByDay[key] || 0) + Math.max(1, sets);
+      }
       if (ts >= weekMs) {
         weekCount += 1;
-        weekSets += countSetsInSession(s);
+        weekSets += sets;
       }
     });
 
@@ -132,6 +157,11 @@
       }
     }
 
+    var trainedThisWeek = 0;
+    weekDayKeys.forEach(function (k) {
+      if (weekSetsByDay[k] > 0) trainedThisWeek += 1;
+    });
+
     return {
       weekCount: weekCount,
       streak: streak,
@@ -139,6 +169,9 @@
       totalSessions: (sessions || []).length,
       weekGoal: weeklyGoalTarget(),
       dayKeys: dayKeys,
+      weekDayKeys: weekDayKeys,
+      weekSetsByDay: weekSetsByDay,
+      trainedThisWeek: trainedThisWeek,
     };
   }
 
@@ -174,12 +207,85 @@
   function getFocusShort(plan) {
     if (!plan) return 'Training';
     if (plan.restDay) return 'Rest';
-    if (plan.dayLabel) return String(plan.dayLabel);
+    if (plan.dayLabel) {
+      var raw = String(plan.dayLabel).trim();
+      if (raw && !/^rest$/i.test(raw) && !/^open\s*day$/i.test(raw)) return raw;
+    }
     if (plan.suggestion && plan.suggestion.focus) {
       var f = String(plan.suggestion.focus);
-      return f.indexOf('(') > 0 ? f.slice(0, f.indexOf('(')).trim() : f;
+      var short = f.indexOf('(') > 0 ? f.slice(0, f.indexOf('(')).trim() : f;
+      if (short && !/^open\s*day$/i.test(short) && !/^training day$/i.test(short)) {
+        return short;
+      }
     }
     return 'Training';
+  }
+
+  function titleCaseFocus(focus) {
+    return String(focus || 'Training')
+      .toLowerCase()
+      .split(/\s+/)
+      .map(function (w) {
+        if (!w) return w;
+        if (w === 'and' || w === 'or') return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      })
+      .join(' ');
+  }
+
+  function musclesForFocus(label) {
+    var key = String(label || '')
+      .toLowerCase()
+      .replace(/[^a-z\s+]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!key || /^rest$/.test(key)) return [];
+    if (FOCUS_MUSCLES[key]) return FOCUS_MUSCLES[key].slice();
+    var found = [];
+    Object.keys(FOCUS_MUSCLES).forEach(function (k) {
+      if (key.indexOf(k) !== -1) {
+        FOCUS_MUSCLES[k].forEach(function (m) {
+          if (found.indexOf(m) === -1) found.push(m);
+        });
+      }
+    });
+    return found;
+  }
+
+  function getMusclesForPlan(plan) {
+    var focusStr = plan && plan.suggestion && plan.suggestion.focus;
+    if (focusStr) {
+      var paren = String(focusStr).match(/\(([^)]+)\)/);
+      if (paren) {
+        return paren[1]
+          .split(/,\s*/)
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+      }
+    }
+    return musclesForFocus(getFocusShort(plan));
+  }
+
+  function formatMuscleList(muscles) {
+    var list = (muscles || []).filter(Boolean);
+    if (!list.length) return '';
+    if (list.length === 1) return list[0];
+    if (list.length === 2) return list[0] + ' and ' + list[1];
+    return list.slice(0, -1).join(', ') + ', and ' + list[list.length - 1];
+  }
+
+  function workoutAdjective(focus) {
+    var t = titleCaseFocus(focus);
+    if (/^legs$/i.test(t) || /^lower$/i.test(t)) return 'Leg';
+    if (/^arms$/i.test(t)) return 'Arm';
+    if (/full\s*body/i.test(t)) return 'Full-Body';
+    return t || 'Training';
+  }
+
+  function padIndex(n) {
+    return n < 10 ? '0' + n : String(n);
   }
 
   function weekOfYear(d) {
@@ -198,158 +304,66 @@
     return week;
   }
 
+  function formatTodayPageTitle(live, isRest, focus) {
+    if (live) return 'Today — Live';
+    if (isRest) return 'Today — Rest';
+    return 'Today — ' + (focus || 'Training');
+  }
+
+  function setTodayPageTitle(text) {
+    if (!text) return;
+    if (window.PageTitleChrome && typeof window.PageTitleChrome.setTitle === 'function') {
+      window.PageTitleChrome.setTitle(text);
+    } else if (welcomeEl) {
+      welcomeEl.textContent = text;
+    }
+  }
+
   function renderHeader() {
-    if (welcomeEl) {
-      var hour = new Date().getHours();
-      var timeGreeting =
-        hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-      var firstName = null;
-      if (typeof window.getCurrentUser === 'function') {
-        var user = window.getCurrentUser();
-        if (user && user.firstName) firstName = String(user.firstName).trim();
-      }
-      welcomeEl.textContent = firstName ? timeGreeting + ', ' + firstName : timeGreeting;
+    var plan = getTodayPlan();
+    var WD = window.WorkoutDashboard;
+    var live = WD && typeof WD.isLiveWorkoutActive === 'function' && WD.isLiveWorkoutActive();
+    var focus = titleCaseFocus(getFocusShort(plan));
+    var isRest = !!(plan && plan.restDay);
+    setTodayPageTitle(formatTodayPageTitle(live, isRest, focus));
+  }
+
+  function countWeekDaysDone(stats) {
+    var weekSetsByDay = (stats && stats.weekSetsByDay) || {};
+    var keys = (stats && stats.weekDayKeys) || currentWeekDayKeys();
+    var count = 0;
+    keys.forEach(function (key) {
+      if ((weekSetsByDay[key] || 0) > 0 || (stats.dayKeys && stats.dayKeys[key])) count += 1;
+    });
+    return count;
+  }
+
+  function isStreakMilestone(days) {
+    var milestones = [5, 10, 20, 50, 100, 200, 360, 400, 720];
+    return milestones.indexOf(Number(days) || 0) !== -1;
+  }
+
+  function renderWeekProgress(stats) {
+    var daysDone = countWeekDaysDone(stats);
+    var streak = Math.max(0, Number((stats && stats.streak) || 0) || 0);
+    var daysEl = document.getElementById('dash-week-meta-days');
+    var streakEl = document.getElementById('dash-week-meta-streak');
+    var metaEl = document.getElementById('dash-week-meta');
+    if (daysEl) daysEl.textContent = daysDone + '/7 days';
+    if (streakEl) {
+      streakEl.textContent = streak + '-day streak';
+      streakEl.classList.toggle('is-milestone', isStreakMilestone(streak));
     }
-    if (planDateEl) {
-      planDateEl.textContent = new Date().toLocaleDateString(undefined, {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-      });
+    if (metaEl) {
+      metaEl.setAttribute(
+        'aria-label',
+        daysDone + ' of 7 days trained this week, ' + streak + '-day streak'
+      );
     }
-  }
-
-  var RING_METRIC_KEY = 'strongman_dash_ring_metric';
-  var RING_GOAL_KEY = 'strongman_dash_ring_goal';
-
-  function getRingMetric() {
-    try {
-      var m = localStorage.getItem(RING_METRIC_KEY);
-      if (m === 'goal_progress' || m === 'week_sessions') return m;
-    } catch (e) {}
-    return 'week_sessions';
-  }
-
-  function setRingMetric(metric) {
-    try {
-      localStorage.setItem(RING_METRIC_KEY, metric);
-    } catch (e) {}
-  }
-
-  function getRingGoal() {
-    try {
-      var raw = localStorage.getItem(RING_GOAL_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return null;
-  }
-
-  function setRingGoal(goal) {
-    try {
-      if (goal) localStorage.setItem(RING_GOAL_KEY, JSON.stringify(goal));
-      else localStorage.removeItem(RING_GOAL_KEY);
-    } catch (e) {}
-  }
-
-  function promptForRingGoal() {
-    var kind = window.prompt(
-      'Goal type: type "weight" for bodyweight change, or "lift" for a strength target.',
-      'lift'
-    );
-    if (!kind) return null;
-    kind = String(kind).toLowerCase().trim();
-    if (kind.indexOf('weight') !== -1 || kind === 'bw' || kind === 'body') {
-      var delta = window.prompt('How many pounds do you want to change? (negative to lose, e.g. -45)', '-45');
-      var d = parseFloat(delta);
-      if (isNaN(d) || d === 0) return null;
-      var currentBw = window.prompt('Current bodyweight (lb)?', '180');
-      var bw = parseFloat(currentBw);
-      if (isNaN(bw) || bw <= 0) return null;
-      return {
-        type: 'bodyweight',
-        start: bw,
-        target: bw + d,
-        label: (d < 0 ? d : '+' + d) + ' lb bodyweight',
-      };
-    }
-    var lift = window.prompt('Lift name?', 'Bench Press');
-    if (!lift) return null;
-    var target = window.prompt('Target weight (lb)?', '225');
-    var t = parseFloat(target);
-    if (isNaN(t) || t <= 0) return null;
-    var current = window.prompt('Current best for that lift (lb)?', '185');
-    var c = parseFloat(current);
-    if (isNaN(c) || c < 0) return null;
-    return {
-      type: 'lift',
-      lift: String(lift).trim(),
-      start: c,
-      target: t,
-      label: String(lift).trim() + ' → ' + t + ' lb',
-    };
-  }
-
-  function computeGoalProgressPct(goal) {
-    if (!goal || goal.start == null || goal.target == null) return 0;
-    var start = Number(goal.start);
-    var target = Number(goal.target);
-    if (start === target) return 100;
-    var current = start;
-    if (goal.type === 'lift') {
-      var PR = window.PRLog;
-      if (PR && typeof PR.getRecords === 'function') {
-        var name = String(goal.lift || '').toLowerCase();
-        var best = start;
-        PR.getRecords().forEach(function (r) {
-          if (!r || r.discipline !== 'weightlifting') return;
-          if (String(r.eventLabel || '').toLowerCase().indexOf(name) === -1) return;
-          if (r.weight != null && r.weight > best) best = Number(r.weight);
-        });
-        current = best;
-      }
-    } else if (goal.type === 'bodyweight') {
-      var user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-      if (user && user.weight != null && !isNaN(Number(user.weight))) {
-        current = Number(user.weight);
-      }
-    }
-    var span = target - start;
-    var done = current - start;
-    var pct = Math.round((done / span) * 100);
-    return Math.max(0, Math.min(100, pct));
   }
 
   function renderSummary(stats) {
-    var metric = getRingMetric();
-    var pct = 0;
-    var shortTag = 'Week';
-    if (metric === 'goal_progress') {
-      var goal = getRingGoal();
-      if (!goal) {
-        metric = 'week_sessions';
-        setRingMetric('week_sessions');
-      } else {
-        pct = computeGoalProgressPct(goal);
-        shortTag = 'Goal';
-      }
-    }
-    if (metric === 'week_sessions') {
-      var weekGoal = stats.weekGoal || 4;
-      pct = weekGoal > 0 ? Math.min(100, Math.round((stats.weekCount / weekGoal) * 100)) : 0;
-      shortTag = 'Week';
-    }
-    if (ringFillEl) {
-      ringFillEl.style.strokeDasharray = String(RING_C);
-      ringFillEl.style.strokeDashoffset = String(RING_C * (1 - pct / 100));
-    }
-    if (ringPctEl) ringPctEl.textContent = pct + '%';
-    var tagEl = document.getElementById('dash-ring-tag');
-    if (tagEl) tagEl.textContent = shortTag;
-    var metricEl = document.getElementById('dash-ring-metric');
-    if (metricEl) metricEl.remove();
-
-    renderStatusRank();
-
+    renderWeekProgress(stats);
     var weekEl = document.getElementById('dash-stat-week');
     var streakEl = document.getElementById('dash-stat-streak');
     var volumeEl = document.getElementById('dash-stat-volume');
@@ -359,64 +373,18 @@
     if (volumeEl) volumeEl.textContent = String(stats.weekSets);
     if (totalEl) totalEl.textContent = String(stats.totalSessions);
     renderXpBar();
-
-    document.querySelectorAll('[data-ring-metric]').forEach(function (btn) {
-      var id = btn.getAttribute('data-ring-metric');
-      btn.classList.toggle('is-active', id === getRingMetric());
-    });
-  }
-
-  function renderStatusRank() {
-    var XP = window.StrongmanXp;
-    var snap =
-      XP && typeof XP.getSnapshot === 'function'
-        ? XP.getSnapshot()
-        : { level: { level: 1 }, rank: { title: 'Kickoff', levelsToNext: 10, nextTitle: 'First Fire', nextMinLevel: 11 } };
-    var level = (snap.level && snap.level.level) || 1;
-    var rank = snap.rank || (XP && XP.rankForLevel ? XP.rankForLevel(level) : null);
-    if (!rank) {
-      rank = {
-        title: 'Kickoff',
-        levelsToNext: Math.max(0, 11 - level),
-        nextTitle: 'First Fire',
-        nextMinLevel: 11,
-      };
-    }
-    if (statusTitleEl) statusTitleEl.textContent = rank.title;
-    if (statusPillEl) statusPillEl.textContent = 'Lv ' + level;
-    if (statusSubEl) {
-      if (rank.nextTitle && rank.levelsToNext > 0) {
-        statusSubEl.textContent =
-          'Level ' +
-          level +
-          ' · ' +
-          rank.levelsToNext +
-          ' more to ' +
-          rank.nextTitle;
-      } else if (rank.nextTitle) {
-        statusSubEl.textContent = 'Level ' + level + ' · next title unlocked';
-      } else {
-        statusSubEl.textContent = 'Level ' + level + ' · top of the ladder';
-      }
-    }
-    var card = document.getElementById('dash-status-card');
-    if (card) {
-      card.setAttribute(
-        'aria-label',
-        'Training rank ' +
-          rank.title +
-          ', level ' +
-          level +
-          '. Open to see the title ladder.'
-      );
-    }
   }
 
   function renderXpBar() {
     var XP = window.StrongmanXp;
     if (!XP || typeof XP.getSnapshot !== 'function') return;
     var snap = XP.getSnapshot();
-    var level = snap.level || XP.levelFromXp(snap.totalXp || 0);
+    var totalSets = snap.totalSets != null ? snap.totalSets : snap.totalXp || 0;
+    var level =
+      snap.level ||
+      (typeof XP.levelFromSets === 'function'
+        ? XP.levelFromSets(totalSets)
+        : XP.levelFromXp(totalSets));
     var levelEl = document.getElementById('dash-xp-level');
     var totalEl = document.getElementById('dash-xp-total');
     var fillEl = document.getElementById('dash-xp-fill');
@@ -426,9 +394,13 @@
     if (level.maxed) pct = 100;
     if (levelEl) levelEl.textContent = 'Level ' + level.level;
     if (totalEl) {
-      totalEl.textContent =
-        (typeof XP.formatXp === 'function' ? XP.formatXp(level.totalXp) : String(level.totalXp)) +
-        ' XP';
+      var fmt =
+        typeof XP.formatSets === 'function'
+          ? XP.formatSets
+          : typeof XP.formatXp === 'function'
+            ? XP.formatXp
+            : String;
+      totalEl.textContent = fmt(level.totalSets != null ? level.totalSets : totalSets) + ' sets';
     }
     if (fillEl) fillEl.style.width = pct + '%';
     if (trackEl) {
@@ -436,7 +408,7 @@
       trackEl.setAttribute(
         'aria-valuetext',
         level.maxed
-          ? 'Level ' + level.level + ', max rank'
+          ? 'Level ' + level.level + ', max level'
           : 'Level ' + level.level + ', ' + pct + ' percent to next level'
       );
     }
@@ -448,124 +420,14 @@
           Math.round(level.intoLevel) +
           ' / ' +
           Math.round(level.needForNext) +
-          ' XP to Level ' +
+          ' sets to Level ' +
           (level.level + 1);
       }
     }
-    renderStatusRank();
   }
 
   function renderXpStats() {
     renderXpBar();
-  }
-
-  function closeRankDialog() {
-    var backdrop = document.getElementById('dash-rank-backdrop');
-    var dialog = document.getElementById('dash-rank-dialog');
-    if (backdrop) {
-      backdrop.classList.remove('is-open');
-      backdrop.setAttribute('aria-hidden', 'true');
-    }
-    if (dialog) {
-      dialog.hidden = true;
-      dialog.classList.remove('is-open');
-      dialog.setAttribute('aria-hidden', 'true');
-    }
-    document.body.style.overflow = '';
-  }
-
-  function openRankDialog() {
-    var XP = window.StrongmanXp;
-    var backdrop = document.getElementById('dash-rank-backdrop');
-    var dialog = document.getElementById('dash-rank-dialog');
-    var bodyEl = document.getElementById('dash-rank-body');
-    if (!dialog || !bodyEl) return;
-
-    var snap =
-      XP && typeof XP.getSnapshot === 'function'
-        ? XP.getSnapshot()
-        : { level: { level: 1 }, rank: null, maxLevel: 100 };
-    var level = (snap.level && snap.level.level) || 1;
-    var rank =
-      snap.rank ||
-      (XP && typeof XP.rankForLevel === 'function' ? XP.rankForLevel(level) : null);
-    var tiers =
-      XP && typeof XP.rankTier === 'function'
-        ? XP.rankTier()
-        : XP && XP.RANK_TIERS
-          ? XP.RANK_TIERS.slice()
-          : [];
-
-    var summaryBits = [];
-    summaryBits.push(
-      '<div class="dash-rank-summary"><strong>' +
-        (rank ? rank.title : 'Kickoff') +
-        '</strong><p>Level ' +
-        level +
-        (rank && rank.nextTitle
-          ? ' · ' +
-            rank.levelsToNext +
-            ' level' +
-            (rank.levelsToNext === 1 ? '' : 's') +
-            ' to ' +
-            rank.nextTitle +
-            ' (Lv ' +
-            rank.nextMinLevel +
-            ')'
-          : ' · Immortal ceiling') +
-        '</p></div>'
-    );
-
-    var items = tiers
-      .map(function (tier, idx) {
-        var nextTier = tiers[idx + 1] || null;
-        var maxLvl = nextTier ? nextTier.minLevel - 1 : snap.maxLevel || 100;
-        var unlocked = level >= tier.minLevel;
-        var current = rank && rank.title === tier.title;
-        var state = '';
-        if (current) {
-          state =
-            rank.nextTitle && rank.levelsToNext > 0
-              ? rank.levelsToNext + ' to go'
-              : 'Current';
-        } else if (unlocked) {
-          state = 'Cleared';
-        } else {
-          var need = Math.max(0, tier.minLevel - level);
-          state = need + ' lvl' + (need === 1 ? '' : 's');
-        }
-        return (
-          '<li class="dash-rank-item' +
-          (current ? ' is-current' : '') +
-          (!unlocked ? ' is-locked' : '') +
-          '">' +
-          '<span class="dash-rank-item-lvl">Lv ' +
-          tier.minLevel +
-          (maxLvl > tier.minLevel ? '–' + maxLvl : '') +
-          '</span>' +
-          '<div><p class="dash-rank-item-title">' +
-          tier.title +
-          '</p><p class="dash-rank-item-blurb">' +
-          (tier.blurb || '') +
-          '</p></div>' +
-          '<span class="dash-rank-item-state">' +
-          state +
-          '</span></li>'
-        );
-      })
-      .join('');
-
-    bodyEl.innerHTML =
-      summaryBits.join('') + '<ul class="dash-rank-list">' + items + '</ul>';
-
-    if (backdrop) {
-      backdrop.classList.add('is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
-    }
-    dialog.hidden = false;
-    dialog.classList.add('is-open');
-    dialog.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
   }
 
   function collectSessionExercises(s) {
@@ -786,57 +648,244 @@
     });
   }
 
-  function renderWeekStrip(stats) {
-    if (!weekStripEl) return;
-    var labels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    // Sunday-start week
-    var start = new Date(today);
-    start.setDate(today.getDate() - today.getDay());
+  function setRecommendedCta() {
+    /* Legacy dual-CTA highlight removed — Today options handle recommendation. */
+  }
 
-    var todayKey =
-      today.getFullYear() +
-      '-' +
-      String(today.getMonth() + 1).padStart(2, '0') +
-      '-' +
-      String(today.getDate()).padStart(2, '0');
+  function makeTodayCta(label, intent, opts) {
+    opts = opts || {};
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className =
+      'dash-cta' +
+      (opts.recommended ? ' dash-cta--recommended dash-cta--primary' : ' dash-cta--secondary') +
+      (opts.live ? ' dash-cta--live' : '');
+    btn.setAttribute('data-today-intent', JSON.stringify(intent || {}));
+    var labelEl = document.createElement('span');
+    labelEl.className = 'dash-cta-label';
+    labelEl.textContent = label;
+    var arrow = document.createElement('span');
+    arrow.className = 'dash-cta-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+    btn.appendChild(labelEl);
+    btn.appendChild(arrow);
+    return btn;
+  }
 
-    weekStripEl.innerHTML = '';
-    for (var i = 0; i < 7; i++) {
-      var day = new Date(start);
-      day.setDate(start.getDate() + i);
-      var key =
-        day.getFullYear() +
-        '-' +
-        String(day.getMonth() + 1).padStart(2, '0') +
-        '-' +
-        String(day.getDate()).padStart(2, '0');
-      var el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'dash-week-day';
-      el.textContent = labels[i];
-      var label = day.toLocaleDateString(undefined, {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric',
-      });
-      el.title = label + ' — view workouts';
-      el.setAttribute('aria-label', label + ', view logged workouts');
-      el.setAttribute('data-day-key', key);
-      if (stats.dayKeys && stats.dayKeys[key]) el.classList.add('is-done');
-      if (key === todayKey) el.classList.add('is-today');
-      el.addEventListener('click', function (e) {
-        var btn = e.currentTarget;
-        openDayDetail(btn.getAttribute('data-day-key'), btn.title.replace(' — view workouts', ''));
-      });
-      weekStripEl.appendChild(el);
+  function makeTodaySubheader(index, title, opts) {
+    opts = opts || {};
+    var head = document.createElement('header');
+    head.className = 'dash-tip-head dash-tip-head--today';
+    var idx = document.createElement('span');
+    idx.className = 'dash-tip-index' + (opts.complete ? ' dash-tip-index--done' : '');
+    idx.setAttribute('aria-label', opts.complete ? title + ' complete' : 'Step ' + index);
+    idx.textContent = opts.complete ? '✓' : padIndex(index);
+    var h3 = document.createElement('h3');
+    h3.className = 'dash-tip-issue dash-tip-issue--sub';
+    h3.textContent = title;
+    head.appendChild(idx);
+    head.appendChild(h3);
+    return head;
+  }
+
+  function makeOtherOptionsToggle(panelId) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dash-today-more';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', panelId);
+    btn.setAttribute('data-today-more', '1');
+    var label = document.createElement('span');
+    label.className = 'dash-today-more-label';
+    label.textContent = 'Other options';
+    var chevron = document.createElement('span');
+    chevron.className = 'dash-today-more-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.textContent = '▾';
+    btn.appendChild(label);
+    btn.appendChild(chevron);
+    return btn;
+  }
+
+  function makeTodayRecBlurb(text) {
+    if (!text) return null;
+    var p = document.createElement('p');
+    p.className = 'dash-today-rec-blurb';
+    p.textContent = text;
+    return p;
+  }
+
+  function makeTodayStep(index, title, primaryNode, extraNodes, blurbText, opts) {
+    opts = opts || {};
+    var article = document.createElement('article');
+    article.className = 'dash-tip dash-today-option';
+    if (opts.kind) article.classList.add('dash-today-option--' + opts.kind);
+    if (opts.emphasize) article.classList.add('dash-today-option--focus');
+    if (opts.complete) article.classList.add('dash-today-option--complete');
+    article.appendChild(makeTodaySubheader(index, title, { complete: !!opts.complete }));
+    var actions = document.createElement('div');
+    actions.className = 'dash-tip-actions';
+    if (opts.complete) {
+      var done = document.createElement('p');
+      done.className = 'dash-today-complete-label';
+      done.textContent = opts.completeLabel || 'Completed';
+      actions.appendChild(done);
+    } else if (primaryNode) {
+      var primaryWrap = document.createElement('div');
+      primaryWrap.className = 'dash-today-rec';
+      var blurb = makeTodayRecBlurb(blurbText);
+      if (blurb) primaryWrap.appendChild(blurb);
+      var panelId = 'dash-today-more-' + index;
+      var extras = (extraNodes || []).filter(Boolean);
+      var ctaRow = document.createElement('div');
+      ctaRow.className = 'dash-today-cta-row';
+      ctaRow.appendChild(primaryNode);
+      if (extras.length) {
+        var toggle = makeOtherOptionsToggle(panelId);
+        ctaRow.appendChild(toggle);
+        var panel = document.createElement('div');
+        panel.className = 'dash-today-more-panel';
+        panel.id = panelId;
+        panel.hidden = true;
+        extras.forEach(function (node) {
+          panel.appendChild(node);
+        });
+        primaryWrap.appendChild(ctaRow);
+        actions.appendChild(primaryWrap);
+        actions.appendChild(panel);
+      } else {
+        primaryWrap.appendChild(ctaRow);
+        actions.appendChild(primaryWrap);
+      }
     }
+    article.appendChild(actions);
+    return article;
+  }
+
+  function sessionTypeLabel(type, timeLabel) {
+    return String(type || 'Session') + ' (~' + String(timeLabel || '30 mins') + ')';
+  }
+
+  function workoutPrimaryTimeLabel(intent, opts) {
+    opts = opts || {};
+    if (opts.live) {
+      var WD = window.WorkoutDashboard;
+      if (WD && typeof WD.getElapsedLabel === 'function') {
+        return WD.getElapsedLabel();
+      }
+      return 'Resume';
+    }
+    var duration = intent && intent.duration != null ? Number(intent.duration) : NaN;
+    if (!isNaN(duration) && duration > 0) {
+      if (duration >= 60) return '~1 hr';
+      return '~' + duration + ' min';
+    }
+    return '~30 min';
+  }
+
+  function workoutMuscleBlurb(focus) {
+    var muscles = formatMuscleList(musclesForFocus(focus));
+    if (muscles) return 'Hits ' + muscles + '.';
+    return 'Hits the main patterns for this session.';
+  }
+
+  function recoveryBlurb(kind) {
+    var k = String(kind || 'stretching').toLowerCase();
+    if (k === 'mobility') return 'Open stiff joints and move better under load.';
+    if (k === 'cardio') return 'Raise blood flow and clear fatigue without heavy loading.';
+    return 'Relieve soreness and decrease injury risk.';
+  }
+
+  function buildTrainingChoices(focus, preferShort) {
+    var adj = workoutAdjective(focus);
+    var list = [
+      {
+        id: 'aes60',
+        label: sessionTypeLabel('Aesthetics ' + adj + ' Workout', '1 hour'),
+        intent: { style: 'aesthetics', duration: 60, focus: focus, shortened: false },
+      },
+      {
+        id: 'aes30',
+        label: sessionTypeLabel('Aesthetics ' + adj + ' Workout', '30 mins'),
+        intent: { style: 'aesthetics', duration: 30, focus: focus, shortened: true },
+      },
+      {
+        id: 'ath60',
+        label: sessionTypeLabel('Athletics ' + adj + ' Workout', '1 hour'),
+        intent: { style: 'athletics', duration: 60, focus: focus, shortened: false },
+      },
+      {
+        id: 'ath30',
+        label: sessionTypeLabel('Athletics ' + adj + ' Workout', '30 mins'),
+        intent: { style: 'athletics', duration: 30, focus: focus, shortened: true },
+      },
+    ];
+    var recommendedId = preferShort ? 'aes30' : 'aes60';
+    return {
+      recommended: list.filter(function (item) {
+        return item.id === recommendedId;
+      })[0],
+      others: list.filter(function (item) {
+        return item.id !== recommendedId;
+      }),
+    };
+  }
+
+  function buildRecoveryChoices(recommendWhich) {
+    var list = [
+      {
+        id: 'stretching',
+        label: sessionTypeLabel('Stretching', '10 mins'),
+        intent: { style: 'recovery', kind: 'stretching', duration: 10, focus: 'Recovery' },
+      },
+      {
+        id: 'mobility',
+        label: sessionTypeLabel('Mobility Workout', '15 mins'),
+        intent: { style: 'recovery', kind: 'mobility', duration: 15, focus: 'Recovery' },
+      },
+      {
+        id: 'cardio',
+        label: sessionTypeLabel('Cardio', '20 mins'),
+        intent: { style: 'recovery', kind: 'cardio', duration: 20, focus: 'Recovery' },
+      },
+    ];
+    var recommendedId = recommendWhich || 'stretching';
+    return {
+      recommended: list.filter(function (item) {
+        return item.id === recommendedId;
+      })[0],
+      others: list.filter(function (item) {
+        return item.id !== recommendedId;
+      }),
+    };
+  }
+
+  function makeCustomAndSkipCtas() {
+    return [
+      makeTodayCta('Custom', { style: 'custom', focus: 'Custom' }, {}),
+      makeTodayCta('Skip today', { style: 'skip' }, {}),
+    ];
+  }
+
+  function wasSkippedToday(todayKey) {
+    try {
+      return localStorage.getItem('strongman-skip-day') === todayKey;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setSkippedToday(todayKey) {
+    try {
+      if (todayKey) localStorage.setItem('strongman-skip-day', todayKey);
+      else localStorage.removeItem('strongman-skip-day');
+    } catch (e) {}
   }
 
   function renderWorkoutComp(sessions) {
     var plan = getTodayPlan();
-    var focus = getFocusShort(plan);
+    var focus = titleCaseFocus(getFocusShort(plan));
     var WD = window.WorkoutDashboard;
     var live = WD && typeof WD.isLiveWorkoutActive === 'function' && WD.isLiveWorkoutActive();
     var now = new Date();
@@ -849,75 +898,544 @@
     var trainedToday = (sessions || []).some(function (s) {
       return sessionDateKey(s) === todayKey;
     });
-
-    if (startBtn) {
-      startBtn.classList.toggle('dash-comp--live', !!live);
-      startBtn.classList.toggle('is-done', !live && trainedToday);
-      startBtn.classList.toggle('dash-start-btn--live', !!live);
-    }
-
-    if (workoutTitleEl) {
-      if (live) workoutTitleEl.textContent = 'Gym: Continue workout';
-      else if (plan && plan.restDay) workoutTitleEl.textContent = 'Recovery / mobility';
-      else workoutTitleEl.textContent = 'Gym: ' + focus + ' workout';
-    }
+    var skippedToday = wasSkippedToday(todayKey);
+    var preferShort =
+      !!(plan && (plan.primaryAction === 'modified' || plan.primaryAction === 'light'));
+    var isRest = !!(plan && plan.restDay);
+    var focusLower = String(focus || 'training').toLowerCase();
 
     var exCount = plan && Array.isArray(plan.exercises) ? plan.exercises.length : 0;
     var mins = exCount > 0 ? Math.min(90, Math.max(30, exCount * 8 + 15)) : 45;
-    if (heroDurationEl) {
-      heroDurationEl.textContent = live ? 'Live' : '~' + mins + ' min';
+    var primaryLabel = mins + ' minute ' + focusLower + ' workout';
+    var secondaryLabel = '45 minute even-out session';
+    if (live) primaryLabel = 'Continue workout';
+    else if (isRest) primaryLabel = '10 minute mobility workout';
+    else if (preferShort) {
+      primaryLabel = Math.min(mins, 35) + ' minute easy ' + focusLower + ' session';
+      secondaryLabel = '10 minute mobility workout';
     }
-
+    setRecommendedCta();
+    if (workoutTitleEl) workoutTitleEl.textContent = primaryLabel;
+    if (createWorkoutTitleEl) createWorkoutTitleEl.textContent = secondaryLabel;
+    if (heroDurationEl) heroDurationEl.textContent = live ? 'Live' : '~' + mins + ' min';
     if (startHintEl) {
       if (live && WD && typeof WD.getElapsedLabel === 'function') {
         startHintEl.textContent = WD.getElapsedLabel() + ' elapsed · tap to resume';
       } else if (trainedToday) {
         startHintEl.textContent = 'Already trained today — optional second session.';
-      } else if (plan && plan.primaryAction === 'modified') {
+      } else if (preferShort) {
         startHintEl.textContent = 'Train careful — sport load is high.';
-      } else if (plan && plan.restDay) {
+      } else if (isRest) {
         startHintEl.textContent = 'Optional mobility or full rest.';
       } else {
-        startHintEl.textContent = 'Tap to start today’s session.';
+        startHintEl.textContent = primaryLabel;
       }
     }
+
+    setTodayPageTitle(formatTodayPageTitle(live, isRest, focus));
+
+    if (todayBlurbEl) {
+      todayBlurbEl.textContent = '';
+      todayBlurbEl.hidden = true;
+    }
+
+    if (!todayOptionsEl) return;
+    todayOptionsEl.textContent = '';
+    syncDashScrollLock();
+
+    // Emphasize Workout until it's done; then shift focus to Recovery.
+    var workoutDone = !!(trainedToday || skippedToday);
+    var emphasizeWorkout = !workoutDone;
+    var emphasizeRecovery = workoutDone;
+
+    if (live) {
+      var continueIntent = { style: 'continue', focus: focus };
+      var continueLabel = workoutPrimaryTimeLabel(continueIntent, { live: true });
+      var liveWorkoutExtras = makeCustomAndSkipCtas();
+      todayOptionsEl.appendChild(
+        makeTodayStep(
+          1,
+          'Workout',
+          makeTodayCta(continueLabel, continueIntent, { recommended: true, live: true }),
+          liveWorkoutExtras,
+          workoutMuscleBlurb(focus),
+          { kind: 'workout', emphasize: true }
+        )
+      );
+      var liveRecovery = buildRecoveryChoices('stretching');
+      todayOptionsEl.appendChild(
+        makeTodayStep(
+          2,
+          'Recovery',
+          makeTodayCta(liveRecovery.recommended.label, liveRecovery.recommended.intent, {
+            recommended: true,
+          }),
+          liveRecovery.others.map(function (item) {
+            return makeTodayCta(item.label, item.intent, {});
+          }),
+          recoveryBlurb(liveRecovery.recommended.id),
+          { kind: 'recovery', emphasize: false }
+        )
+      );
+      return;
+    }
+
+    var trainFocus = isRest ? 'Full Body' : focus;
+    var training = buildTrainingChoices(trainFocus, preferShort || isRest);
+    var recovery = buildRecoveryChoices('stretching');
+
+    var workoutPrimary = makeTodayCta(
+      workoutPrimaryTimeLabel(training.recommended.intent),
+      training.recommended.intent,
+      { recommended: true }
+    );
+    var workoutExtras = training.others
+      .map(function (item) {
+        return makeTodayCta(item.label, item.intent, {});
+      })
+      .concat(makeCustomAndSkipCtas());
+
+    todayOptionsEl.appendChild(
+      makeTodayStep(
+        1,
+        'Workout',
+        workoutPrimary,
+        workoutExtras,
+        workoutMuscleBlurb(trainFocus),
+        {
+          kind: 'workout',
+          emphasize: emphasizeWorkout,
+          complete: workoutDone,
+          completeLabel: skippedToday ? 'Skipped for today' : 'Workout complete',
+        }
+      )
+    );
+
+    var recoveryPrimary = makeTodayCta(
+      recovery.recommended.label,
+      recovery.recommended.intent,
+      { recommended: true }
+    );
+    var recoveryExtras = recovery.others.map(function (item) {
+      return makeTodayCta(item.label, item.intent, {});
+    });
+    todayOptionsEl.appendChild(
+      makeTodayStep(
+        2,
+        'Recovery',
+        recoveryPrimary,
+        recoveryExtras,
+        recoveryBlurb(recovery.recommended.id),
+        { kind: 'recovery', emphasize: emphasizeRecovery }
+      )
+    );
+  }
+
+  function firstSentence(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    var m = t.match(/^(.+?[.!?])(?:\s+|$)/);
+    return m ? m[1].trim() : t;
+  }
+
+  function splitProblemFix(text, why, nextStep) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    var w = String(why || '').replace(/\s+/g, ' ').trim();
+    var fix =
+      (nextStep && String(nextStep).trim()) ||
+      '';
+    var problem = '';
+
+    var em = t.split(/\s*[—–]\s+/);
+    if (em.length >= 2 && em[0].length >= 8) {
+      problem = em[0].trim();
+      if (!fix) fix = em.slice(1).join(' — ').trim();
+    } else {
+      var sent = t.match(/^(.+?[.!?])\s+(.+)$/);
+      if (sent) {
+        problem = sent[1].trim();
+        if (!fix) fix = sent[2].trim();
+      }
+    }
+
+    if (!problem) problem = firstSentence(w) || t;
+    if (!fix) {
+      fix = 'Make one targeted adjustment this week and keep logging honestly.';
+    }
+    return { problem: problem, fix: fix };
+  }
+
+  function shortenSurface(text, maxLen) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    maxLen = maxLen || 88;
+    if (t.length <= maxLen) return t;
+    var cut = t.slice(0, maxLen - 1);
+    var sp = cut.lastIndexOf(' ');
+    if (sp > 36) cut = cut.slice(0, sp);
+    return cut.replace(/[.,;:!?-]+$/, '') + '…';
   }
 
   function splitCoachTip(callout) {
     var text = String((callout && (callout.text || callout.body)) || '').trim();
-    if (callout && callout.title) {
-      return { title: String(callout.title).trim(), body: text || String(callout.title).trim() };
+    var issue = String((callout && callout.issue) || '').trim();
+    var why = String((callout && callout.why) || '').trim();
+    var nextStep = callout && callout.nextStep ? String(callout.nextStep).trim() : '';
+    var headline = callout && callout.headline ? String(callout.headline).trim() : '';
+    var base;
+    if (headline) {
+      base = { title: headline, body: text || headline };
+    } else if (callout && callout.title) {
+      base = { title: String(callout.title).trim(), body: text || String(callout.title).trim() };
+    } else if (!text) {
+      base = { title: 'Stay on plan.', body: 'Open Coach for a fresh read on your training.' };
+    } else {
+      var em = text.split(/\s*[—–]\s+/);
+      if (em.length >= 2 && em[0].length >= 8 && em[0].length <= 72) {
+        base = {
+          title: ensureSentence(em.slice(1).join(' — ').trim() || em[0].trim()),
+          body: em[0].trim(),
+        };
+      } else {
+        var sent = text.match(/^(.+?[.!?])\s+(.+)$/);
+        if (sent) {
+          base = {
+            title: ensureSentence(sent[2].trim()),
+            body: sent[1].trim(),
+          };
+        } else if (text.length > 48) {
+          var cut = text.slice(0, 44).replace(/\s+\S*$/, '');
+          base = { title: ensureSentence(cut), body: text };
+        } else {
+          base = { title: ensureSentence(text), body: 'This stood out in your recent training.' };
+        }
+      }
     }
-    if (!text) {
-      return { title: 'Talk to Rocky', body: 'Open Coach for a fresh read on your training.' };
+    base.issue = issue || base.title;
+    base.headline = headline || base.title;
+    base.why =
+      why ||
+      'This stood out in your recent training pattern. Keep logging so the report stays precise.';
+    if (callout && callout.summary) base.summary = String(callout.summary).trim();
+    if (callout && callout.reassurance) base.reassurance = String(callout.reassurance).trim();
+    if (nextStep) base.nextStep = nextStep;
+
+    var split = splitProblemFix(
+      text,
+      why,
+      nextStep || (callout && callout.fix) || ''
+    );
+    base.problem =
+      (callout && callout.problem && String(callout.problem).trim()) ||
+      split.problem ||
+      base.body;
+    base.fix =
+      (callout && callout.fix && String(callout.fix).trim()) ||
+      split.fix;
+    if (!base.nextStep) base.nextStep = base.fix;
+    if (callout && callout.action) {
+      base.action = Object.assign({}, callout.action, {
+        label: normalizeTipActionLabel(callout.action.label),
+      });
     }
-    var em = text.split(/\s*[—–]\s+/);
-    if (em.length >= 2 && em[0].length >= 8 && em[0].length <= 56) {
-      return { title: em[0].trim(), body: em.slice(1).join(' — ').trim() || text };
-    }
-    var sent = text.match(/^([^.!?]{8,56}[.!?])\s+(.+)$/);
-    if (sent) {
+    base.gist = shortenSurface(
+      String((callout && callout.gist) || issue || base.issue || base.headline || '')
+        .replace(/[.!?]+$/, '')
+        .trim(),
+      52
+    );
+    base.headline = shortenSurface(ensureSentence(base.headline), 52);
+    base.problem = shortenSurface(base.problem, 88);
+    base.fix = shortenSurface(base.fix, 72);
+    return base;
+  }
+
+  function ensureSentence(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    if (!/[.!?]$/.test(t)) t += '.';
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  var coachTipsState = [];
+
+  function cleanTipFixText(fixText) {
+    return String(fixText || '')
+      .replace(/^\s*Recommend\.?\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function tipActionFor(tip) {
+    if (tip && tip.action && tip.action.label) {
       return {
-        title: sent[1].replace(/[.!?]+$/, '').trim(),
-        body: sent[2].trim() || text,
+        label: normalizeTipActionLabel(tip.action.label),
+        href: tip.action.href || '/log#split',
+        intent: tip.action.intent || '',
       };
     }
-    if (text.length > 48) {
-      var cut = text.slice(0, 44).replace(/\s+\S*$/, '');
-      return { title: cut + '…', body: text };
+    var hay = [
+      tip && tip.issue,
+      tip && tip.headline,
+      tip && tip.title,
+      tip && tip.problem,
+      tip && tip.fix,
+      tip && tip.why,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (/training gap|get back in the gym|days since|long gap|haven.?t trained|resume this week|gap is extended/.test(hay)) {
+      return {
+        label: 'Apply Changes to Your Plan',
+        href: '/log#split',
+        intent: 'ease_back',
+      };
     }
-    return { title: text, body: 'Tap through to Coach when you want the full plan.' };
+    if (
+      /under-?trained|neglect|imbalance|need to train|slot it back|add .+ to your|volume is insufficient|training load is elevated|legs|quad|hamstring|glute|chest|back|shoulder|pull|push/.test(
+        hay
+      )
+    ) {
+      return {
+        label: 'Apply Changes to Your Plan',
+        href: '/log#split',
+        intent: 'rebalance',
+      };
+    }
+    if (/log every set|logging|thin logs|log weights/.test(hay)) {
+      return { label: 'Open log', href: '/log', intent: 'log' };
+    }
+    if (/train today|split day|start today|do today|session today/.test(hay)) {
+      return { label: 'Start workout', href: '/log?workout=1', intent: 'start' };
+    }
+    return { label: 'View stats', href: '/stats', intent: 'stats' };
+  }
+
+  function normalizeTipActionLabel(label) {
+    var t = String(label || '').trim();
+    if (/^update routine$/i.test(t)) return 'Apply Changes to Your Plan';
+    return t;
+  }
+
+  function tipGistText(tip) {
+    var raw =
+      (tip && tip.gist) ||
+      (tip && tip.issue) ||
+      (tip && tip.headline) ||
+      (tip && tip.title) ||
+      '';
+    var t = shortenSurface(String(raw).replace(/[.!?]+$/, ''), 64).trim();
+    if (!t) return '';
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function setTipFixEl(el, fixText) {
+    if (!el) return;
+    el.textContent = cleanTipFixText(fixText);
+  }
+
+  function currentWeekDayKeys() {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var start = new Date(today);
+    start.setDate(today.getDate() - today.getDay());
+    var keys = [];
+    for (var i = 0; i < 7; i++) {
+      var day = new Date(start);
+      day.setDate(start.getDate() + i);
+      keys.push(
+        day.getFullYear() +
+          '-' +
+          String(day.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(day.getDate()).padStart(2, '0')
+      );
+    }
+    return keys;
+  }
+
+  function snapshotVisualKind(tip) {
+    var hay = [
+      tip && tip.issue,
+      tip && tip.gist,
+      tip && tip.headline,
+      tip && tip.fix,
+      tip && tip.why,
+    ]
+      .join(' ')
+      .toLowerCase();
+    if (
+      /volume|leg|chest|back|shoulder|pull|push|arm|glute|hamstring|quad|balance|imbalance|muscle|overwork|under/.test(
+        hay
+      )
+    ) {
+      return 'week-bars';
+    }
+    return 'day-dots';
+  }
+
+  function renderSnapshotWeekBars(container, stats) {
+    var labels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var keys = (stats && stats.weekDayKeys) || currentWeekDayKeys();
+    var weekSetsByDay = (stats && stats.weekSetsByDay) || {};
+    var now = new Date();
+    var todayKey =
+      now.getFullYear() +
+      '-' +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(now.getDate()).padStart(2, '0');
+    var maxSets = 0;
+    keys.forEach(function (key) {
+      maxSets = Math.max(maxSets, weekSetsByDay[key] || 0);
+    });
+    if (maxSets < 1) maxSets = 1;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'dash-snapshot-weekbars';
+    keys.forEach(function (key, i) {
+      var sets = weekSetsByDay[key] || 0;
+      var trained = sets > 0;
+      var isFuture = key > todayKey;
+      var col = document.createElement('div');
+      col.className =
+        'dash-snapshot-weekbar' +
+        (trained ? ' is-active' : '') +
+        (key === todayKey ? ' is-today' : '') +
+        (isFuture ? ' is-future' : '');
+      var fill = document.createElement('span');
+      fill.className = 'dash-snapshot-weekbar-fill';
+      var pct;
+      if (trained) {
+        pct = Math.max(28, Math.round((sets / maxSets) * 100));
+      } else if (isFuture) {
+        pct = 14;
+      } else {
+        pct = 18;
+      }
+      fill.style.height = pct + '%';
+      fill.title = trained ? sets + (sets === 1 ? ' set' : ' sets') : isFuture ? 'Upcoming' : 'No session';
+      var label = document.createElement('span');
+      label.className = 'dash-snapshot-weekbar-label';
+      label.textContent = labels[i];
+      col.appendChild(fill);
+      col.appendChild(label);
+      wrap.appendChild(col);
+    });
+    container.appendChild(wrap);
+  }
+
+  function renderSnapshotDayDots(container, stats) {
+    var goal = Math.max(2, Math.min(7, (stats && stats.weekGoal) || weeklyGoalTarget() || 4));
+    var keys = (stats && stats.weekDayKeys) || currentWeekDayKeys();
+    var weekSetsByDay = (stats && stats.weekSetsByDay) || {};
+    var dayKeys = (stats && stats.dayKeys) || {};
+    var done = 0;
+    keys.forEach(function (key) {
+      if ((weekSetsByDay[key] || 0) > 0 || dayKeys[key]) done += 1;
+    });
+    done = Math.min(goal, done);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'dash-snapshot-daydots';
+    var row = document.createElement('div');
+    row.className = 'dash-snapshot-daydots-row';
+    for (var i = 0; i < goal; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'dash-snapshot-daydot' + (i < done ? ' is-filled' : '');
+      row.appendChild(dot);
+    }
+    var meta = document.createElement('span');
+    meta.className = 'dash-snapshot-daydots-meta';
+    meta.textContent = done + ' / ' + goal + ' days';
+    wrap.appendChild(row);
+    wrap.appendChild(meta);
+    container.appendChild(wrap);
+  }
+
+  function renderSnapshotVisual(el, tip, stats) {
+    if (!el) return;
+    el.innerHTML = '';
+    var kind = snapshotVisualKind(tip);
+    if (kind === 'week-bars') renderSnapshotWeekBars(el, stats);
+    else renderSnapshotDayDots(el, stats);
+  }
+
+  function setTipActionEl(el, tip) {
+    if (!el) return;
+    var action = tipActionFor(tip);
+    if (!action || !action.label) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.href = action.href || '/log#split';
+    if (action.intent) el.setAttribute('data-tip-intent', action.intent);
+    else el.removeAttribute('data-tip-intent');
+    var labelText = normalizeTipActionLabel(action.label);
+    var label = el.querySelector('.dash-cta-label');
+    if (label) label.textContent = labelText;
+    else el.textContent = labelText;
+  }
+
+  function rememberTipActionIntent(intent, tip) {
+    if (!intent) return;
+    try {
+      var note = '';
+      if (intent === 'ease_back') {
+        note =
+          'Coming back after time off. Build a simpler beginner-friendly week so I can restart consistently without overdoing it.';
+      } else if (intent === 'rebalance') {
+        note =
+          'Rebalance my split. Priority from snapshot: ' +
+          String((tip && (tip.headline || tip.title || tip.issue)) || 'under-trained muscles') +
+          '.';
+      }
+      sessionStorage.setItem(
+        'strongman_snapshot_action',
+        JSON.stringify({
+          intent: intent,
+          note: note,
+          at: Date.now(),
+        })
+      );
+    } catch (e) {}
   }
 
   function renderRockyComp(sessions) {
+    var stats = computeStats(sessions);
     var defaults = [
       {
-        title: 'Show up today',
-        body: 'Consistency beats perfect programming. Get one honest session in.',
+        title: 'Consistency has declined',
+        headline: 'Consistency has declined',
+        body: 'Get one clean session in.',
+        issue: 'Consistency has declined',
+        gist: 'Consistency has declined',
+        problem: 'Missed sessions cut weekly volume fast.',
+        fix: 'Do the recommended session and log it.',
+        why:
+          'When there is no sharper flag, the priority is consistency. Most progress comes from sessions completed — not from a perfect program you skip.',
+        summary: 'Consistency is the highest-leverage move right now.',
+        reassurance:
+          'This is a habit cue, not a critique. Showing up protects weekly volume and keeps coaching accurate.',
+        nextStep: 'Complete the recommended session today and log every set.',
+        action: { label: 'Start workout', href: '/log?workout=1', intent: 'start' },
       },
       {
-        title: 'Log what you lift',
-        body: 'The more you log, the sharper Rocky’s tips get week to week.',
+        title: 'Logging detail is insufficient',
+        headline: 'Logging detail is insufficient',
+        body: 'Cleaner logs, clearer coaching.',
+        issue: 'Logging detail is insufficient',
+        gist: 'Logging detail is insufficient',
+        problem: 'Thin logs make coaching less precise.',
+        fix: 'Log weights and reps before you leave.',
+        why:
+          'Balance, overload, and intensity notes are built from your log. Sparse logging leaves gaps; denser history makes each report more useful.',
+        summary: 'Logging quality drives how useful coaching can be.',
+        reassurance:
+          'You do not need perfect notes — honest weights and reps are enough.',
+        nextStep: 'Log today’s work before you leave the gym.',
+        action: { label: 'Open log', href: '/log', intent: 'log' },
       },
     ];
     var tips = defaults.slice();
@@ -929,19 +1447,102 @@
         while (tips.length < 2) tips.push(defaults[tips.length]);
       }
     }
+    coachTipsState = tips;
 
-    if (coachTip1TitleEl) coachTip1TitleEl.textContent = tips[0].title;
-    if (coachTip1BodyEl) coachTip1BodyEl.textContent = tips[0].body;
-    if (coachTip2TitleEl) coachTip2TitleEl.textContent = tips[1].title;
-    if (coachTip2BodyEl) coachTip2BodyEl.textContent = tips[1].body;
+    // Snapshot cards: 01/02 + formal gist + Fix line + graphic (no reasoning blurb).
+    if (coachTip1TitleEl) coachTip1TitleEl.textContent = tipGistText(tips[0]);
+    if (coachTip1ProblemEl) coachTip1ProblemEl.textContent = '';
+    setTipFixEl(coachTip1FixEl, tips[0].fix);
+    setTipActionEl(coachTip1ActionEl, tips[0]);
+    renderSnapshotVisual(document.getElementById('dash-coach-tip-1-visual'), tips[0], stats);
+    if (coachTip2TitleEl) coachTip2TitleEl.textContent = tipGistText(tips[1]);
+    if (coachTip2ProblemEl) coachTip2ProblemEl.textContent = '';
+    setTipFixEl(coachTip2FixEl, tips[1].fix);
+    setTipActionEl(coachTip2ActionEl, tips[1]);
+    renderSnapshotVisual(document.getElementById('dash-coach-tip-2-visual'), tips[1], stats);
+  }
+
+  function buildTipReport(tip) {
+    var issue = String((tip && tip.issue) || (tip && tip.title) || 'Training note').trim();
+    var title = tipGistText(tip) || String((tip && tip.headline) || (tip && tip.title) || issue).trim();
+    var detail = String((tip && tip.why) || '').trim();
+    var summary =
+      (tip && tip.summary) ||
+      (title + ' This stood out against your recent training pattern.');
+    var reassurance =
+      (tip && tip.reassurance) ||
+      String((tip && tip.problem) || '').trim() ||
+      'Treat this as a precise coaching note — not a judgment. Patterns like this appear when volume, recovery, balance, or logging drift. Catching them early keeps progress clean.';
+    var nextStep =
+      (tip && tip.nextStep) ||
+      (tip && tip.fix) ||
+      'Keep logging with honest weights and reps. Make one targeted adjustment this week — recovery, a missing movement, or a small load increase — rather than rebuilding the whole plan.';
+    if (!detail) {
+      detail =
+        'Recent sessions were checked for balance, overload, intensity, and consistency. This note rose to the top because the signal was clearer than the surrounding noise.';
+    }
+    return {
+      title: title,
+      summary: summary,
+      issue: issue,
+      detail: detail,
+      reassurance: reassurance,
+      nextStep: nextStep,
+    };
+  }
+
+  function openTipWhyDialog(index) {
+    var tip = coachTipsState[index];
+    if (!tip) return;
+    var report = buildTipReport(tip);
+    var backdrop = document.getElementById('dash-tip-why-backdrop');
+    var dialog = document.getElementById('dash-tip-why-dialog');
+    var titleEl = document.getElementById('dash-tip-why-title');
+    var summaryEl = document.getElementById('dash-tip-why-summary');
+    var issueEl = document.getElementById('dash-tip-why-issue');
+    var copyEl = document.getElementById('dash-tip-why-copy');
+    var reassuranceEl = document.getElementById('dash-tip-why-reassurance');
+    var nextEl = document.getElementById('dash-tip-why-next');
+    var scrollEl = document.getElementById('dash-tip-why-body');
+    if (!dialog) return;
+    if (titleEl) titleEl.textContent = report.title;
+    if (summaryEl) summaryEl.textContent = report.summary;
+    if (issueEl) issueEl.textContent = report.issue;
+    if (copyEl) copyEl.textContent = report.detail;
+    if (reassuranceEl) reassuranceEl.textContent = report.reassurance;
+    if (nextEl) nextEl.textContent = report.nextStep;
+    if (scrollEl) scrollEl.scrollTop = 0;
+    if (backdrop) {
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+    dialog.hidden = false;
+    dialog.classList.add('is-open');
+    dialog.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeTipWhyDialog() {
+    var backdrop = document.getElementById('dash-tip-why-backdrop');
+    var dialog = document.getElementById('dash-tip-why-dialog');
+    if (backdrop) {
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+    if (dialog) {
+      dialog.hidden = true;
+      dialog.classList.remove('is-open');
+      dialog.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
   }
 
   function renderRecentComp() {
-    /* Catch-up comps replaced by XP bar */
+    /* Catch-up comps replaced by level bar */
   }
 
   function renderPrComp() {
-    /* Catch-up comps replaced by XP bar */
+    /* Catch-up comps replaced by level bar */
   }
 
   function renderAthleteContext() {
@@ -1002,33 +1603,6 @@
   }
 
   function refreshRockyCoachStatus() {
-    var CP = window.CoachPendingRequest;
-    if (!CP) {
-      hideRockyBanner();
-      return;
-    }
-    if (typeof CP.hasUnreadReply === 'function' && CP.hasUnreadReply()) {
-      showRockyBanner(
-        '<span class="dash-rocky-banner-text">Rocky replied while you were away.</span>' +
-          '<a href="/coach" class="dash-rocky-banner-link">Read →</a>'
-      );
-      return;
-    }
-    if (CP.hasPendingReply()) {
-      showRockyBanner(
-        '<span class="dash-rocky-banner-text">Rocky is finishing your reply…</span>'
-      );
-      CP.resume({
-        onSuccess: function () {
-          showRockyBanner(
-            '<span class="dash-rocky-banner-text">Rocky replied.</span>' +
-              '<a href="/coach" class="dash-rocky-banner-link">Open Coach →</a>'
-          );
-        },
-        onError: function () {},
-      });
-      return;
-    }
     hideRockyBanner();
   }
 
@@ -1044,7 +1618,6 @@
     var stats = computeStats(sessions);
     renderHeader();
     renderSummary(stats);
-    renderWeekStrip(stats);
     renderWorkoutComp(sessions);
     renderRockyComp(sessions);
     renderRecentComp(sessions);
@@ -1122,8 +1695,7 @@
     strip.hidden = false;
     list.innerHTML = '';
     badges.forEach(function (b) {
-      var a = document.createElement('a');
-      a.href = '/profile#badges';
+      var a = document.createElement('span');
       a.className = 'dash-badge-chip';
       var icon = document.createElement('span');
       icon.className = 'dash-badge-chip-icon';
@@ -1179,82 +1751,41 @@
     afterSync();
   }
 
-  function closeRingDialog() {
-    var backdrop = document.getElementById('dash-ring-backdrop');
-    var dialog = document.getElementById('dash-ring-dialog');
-    if (backdrop) {
-      backdrop.classList.remove('is-open');
-      backdrop.setAttribute('aria-hidden', 'true');
-    }
-    if (dialog) {
-      dialog.hidden = true;
-      dialog.classList.remove('is-open');
-      dialog.setAttribute('aria-hidden', 'true');
-    }
-    document.body.style.overflow = '';
-  }
-
-  function openRingDialog() {
-    var backdrop = document.getElementById('dash-ring-backdrop');
-    var dialog = document.getElementById('dash-ring-dialog');
-    if (!dialog) return;
-    document.querySelectorAll('[data-ring-metric]').forEach(function (btn) {
-      var id = btn.getAttribute('data-ring-metric');
-      btn.classList.toggle('is-active', id === getRingMetric());
-    });
-    if (backdrop) {
-      backdrop.classList.add('is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
-    }
-    dialog.hidden = false;
-    dialog.classList.add('is-open');
-    dialog.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-
-  (function bindRingMetricPicker() {
-    var btn = document.getElementById('dash-ring-btn');
-    var closeBtn = document.getElementById('dash-ring-close');
-    var backdrop = document.getElementById('dash-ring-backdrop');
-    var body = document.getElementById('dash-ring-body');
-    if (btn) btn.addEventListener('click', openRingDialog);
-    if (closeBtn) closeBtn.addEventListener('click', closeRingDialog);
-    if (backdrop) backdrop.addEventListener('click', closeRingDialog);
-    if (body) {
-      body.addEventListener('click', function (e) {
-        var opt = e.target.closest && e.target.closest('[data-ring-metric]');
-        if (!opt || opt.disabled) return;
-        var metric = opt.getAttribute('data-ring-metric');
-        if (metric === 'coming_soon') return;
-        if (metric === 'goal_progress') {
-          var goal = promptForRingGoal();
-          if (!goal) return;
-          setRingGoal(goal);
-        }
-        setRingMetric(metric);
-        closeRingDialog();
-        refreshDashboard();
+  (function bindTipWhy() {
+    var why1 = document.getElementById('dash-coach-tip-1-why');
+    var why2 = document.getElementById('dash-coach-tip-2-why');
+    var fullReport = document.getElementById('dash-snapshot-full-report');
+    var closeBtn = document.getElementById('dash-tip-why-close');
+    var backdrop = document.getElementById('dash-tip-why-backdrop');
+    if (why1) why1.addEventListener('click', function () { openTipWhyDialog(0); });
+    if (why2) why2.addEventListener('click', function () { openTipWhyDialog(1); });
+    if (fullReport) {
+      fullReport.addEventListener('click', function () {
+        openTipWhyDialog(0);
       });
     }
+    if (closeBtn) closeBtn.addEventListener('click', closeTipWhyDialog);
+    if (backdrop) backdrop.addEventListener('click', closeTipWhyDialog);
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      var rankDialog = document.getElementById('dash-rank-dialog');
-      if (rankDialog && !rankDialog.hidden) {
-        closeRankDialog();
-        return;
+      var dialog = document.getElementById('dash-tip-why-dialog');
+      if (dialog && !dialog.hidden) {
+        closeTipWhyDialog();
+        e.preventDefault();
       }
-      var dialog = document.getElementById('dash-ring-dialog');
-      if (dialog && !dialog.hidden) closeRingDialog();
     });
   })();
 
-  (function bindRankCard() {
-    var card = document.getElementById('dash-status-card');
-    var closeBtn = document.getElementById('dash-rank-close');
-    var backdrop = document.getElementById('dash-rank-backdrop');
-    if (card) card.addEventListener('click', openRankDialog);
-    if (closeBtn) closeBtn.addEventListener('click', closeRankDialog);
-    if (backdrop) backdrop.addEventListener('click', closeRankDialog);
+  (function bindTipActions() {
+    [coachTip1ActionEl, coachTip2ActionEl].forEach(function (el, index) {
+      if (!el || el.dataset.bound === '1') return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', function () {
+        var tip = coachTipsState[index];
+        var intent = el.getAttribute('data-tip-intent') || (tip && tip.action && tip.action.intent) || '';
+        rememberTipActionIntent(intent, tip);
+      });
+    });
   })();
 
   window.addEventListener('strongman:training-synced', function () {
@@ -1269,9 +1800,44 @@
   refreshRockyCoachStatus();
   loadDashboard();
 
-  function launchWorkoutFromDashboard() {
+  function launchWorkoutFromDashboard(intent) {
     var WD = window.WorkoutDashboard;
-    if (WD && typeof WD.isLiveWorkoutActive === 'function' && WD.isLiveWorkoutActive()) {
+    var now = new Date();
+    var todayKey =
+      now.getFullYear() +
+      '-' +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(now.getDate()).padStart(2, '0');
+
+    if (intent && intent.style === 'skip') {
+      setSkippedToday(todayKey);
+      refreshWorkoutCta();
+      return;
+    }
+    if (intent && intent.style === 'unskip') {
+      setSkippedToday('');
+      refreshWorkoutCta();
+      return;
+    }
+
+    if (
+      intent &&
+      intent.style === 'continue' &&
+      WD &&
+      typeof WD.isLiveWorkoutActive === 'function' &&
+      WD.isLiveWorkoutActive()
+    ) {
+      if (typeof WD.resumeWorkout === 'function') WD.resumeWorkout();
+      else window.location.href = '/log?workout=1';
+      return;
+    }
+    if (
+      (!intent || intent.style === 'continue') &&
+      WD &&
+      typeof WD.isLiveWorkoutActive === 'function' &&
+      WD.isLiveWorkoutActive()
+    ) {
       if (typeof WD.resumeWorkout === 'function') WD.resumeWorkout();
       else window.location.href = '/log?workout=1';
       return;
@@ -1287,12 +1853,72 @@
       localStorage.removeItem('strongman-wd-adv-dropsets');
       localStorage.removeItem('strongman-session-equipment');
       sessionStorage.removeItem('strongman-apply-today-routine');
+      if (intent && intent.style === 'skip') {
+        /* handled above */
+      } else if (intent && typeof intent === 'object') {
+        sessionStorage.setItem('strongman-workout-intent', JSON.stringify(intent));
+      } else {
+        sessionStorage.removeItem('strongman-workout-intent');
+      }
+      if (intent && (intent.style === 'custom' || intent.style === 'aesthetics' || intent.style === 'athletics' || intent.style === 'recovery' || intent.style === 'continue')) {
+        setSkippedToday('');
+      }
     } catch (e) {}
     window.location.href = '/log?workout=1';
   }
 
-  if (startBtn) {
-    startBtn.addEventListener('click', launchWorkoutFromDashboard);
+  function syncDashScrollLock() {
+    var anyOpen =
+      !!todayOptionsEl &&
+      !!todayOptionsEl.querySelector('.dash-today-more-panel:not([hidden])');
+    document.body.classList.toggle('dash-today-more-open', anyOpen);
+    if (anyOpen) {
+      // Drop any leftover dialog inline locks so the expanded page can scroll.
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.height = '';
+      document.body.style.overflow = '';
+      document.body.style.height = '';
+      document.body.style.maxHeight = '';
+    } else {
+      pinHomeToTop();
+    }
+  }
+
+  if (todayOptionsEl) {
+    todayOptionsEl.addEventListener('click', function (e) {
+      var moreBtn =
+        e.target && e.target.closest ? e.target.closest('[data-today-more]') : null;
+      if (moreBtn && todayOptionsEl.contains(moreBtn)) {
+        var panelId = moreBtn.getAttribute('aria-controls');
+        var panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) return;
+        var open = panel.hidden;
+        panel.hidden = !open;
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        moreBtn.classList.toggle('is-open', open);
+        syncDashScrollLock();
+        if (open && panel.scrollIntoView) {
+          requestAnimationFrame(function () {
+            try {
+              panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (errScroll) {
+              panel.scrollIntoView(false);
+            }
+          });
+        }
+        return;
+      }
+      var btn = e.target && e.target.closest ? e.target.closest('[data-today-intent]') : null;
+      if (!btn || !todayOptionsEl.contains(btn)) return;
+      var raw = btn.getAttribute('data-today-intent');
+      var intent = null;
+      try {
+        intent = raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        intent = null;
+      }
+      launchWorkoutFromDashboard(intent);
+    });
   }
 
   document.addEventListener('strongman:xp-updated', function () {
@@ -1345,4 +1971,17 @@
   });
 
   window.refreshHomeWorkoutCta = refreshWorkoutCta;
+
+  try {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  } catch (eScrollRest) {}
+  function pinHomeToTop() {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
+  pinHomeToTop();
+  syncDashScrollLock();
+  window.addEventListener('load', pinHomeToTop);
+  document.addEventListener('DOMContentLoaded', pinHomeToTop);
 })();

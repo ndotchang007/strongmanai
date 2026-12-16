@@ -17,7 +17,14 @@
   }
 
   function resolveApiBase() {
-    // 1) Page meta (static hosting / private builds — preferred)
+    // 1) Optional override: localStorage.strongman_api_base
+    try {
+      var ls = localStorage.getItem('strongman_api_base');
+      if (ls && ls.trim()) return trimSlash(ls.trim());
+    } catch (e) {}
+    // 2) Localhost / file:// → always local API (ignore production meta tags)
+    if (isLocalDev()) return LOCAL_API_BASE;
+    // 3) Page meta (static hosting / private builds)
     try {
       var meta = document.querySelector('meta[name="strongman-api-base"]');
       if (meta) {
@@ -25,13 +32,7 @@
         if (c) return trimSlash(c);
       }
     } catch (e) {}
-    // 2) Optional override: localStorage.strongman_api_base
-    try {
-      var ls = localStorage.getItem('strongman_api_base');
-      if (ls && ls.trim()) return trimSlash(ls.trim());
-    } catch (e) {}
-    // 3) Localhost / file:// → local API; otherwise Render test/prod base
-    if (isLocalDev()) return LOCAL_API_BASE;
+    // 4) Default production API
     return PRODUCTION_API_BASE;
   }
 
@@ -239,12 +240,6 @@
         h.Authorization = 'Bearer ' + u.token;
       }
     } catch (e) {}
-    try {
-      var gate = localStorage.getItem('strongmanai_tester_gate');
-      if (gate && gate.trim()) {
-        h['X-Tester-Gate'] = gate.trim();
-      }
-    } catch (eGate) {}
     return h;
   }
 

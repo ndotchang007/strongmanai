@@ -1,5 +1,5 @@
 /* Strongman AI — app-shell service worker (logged-in routes only; no marketing pages) */
-var CACHE_VERSION = 'strongman-app-shell-v11';
+var CACHE_VERSION = 'strongman-app-shell-v15';
 
 var APP_SHELL = [
   '/manifest.webmanifest',
@@ -21,16 +21,14 @@ var APP_SHELL = [
 
 var APP_PAGES = [
   '/home.html',
-  '/profile.html',
   '/init.html',
   '/catchup.html',
   '/log.html',
-  '/coach.html',
+  '/stats.html',
   '/customize.html',
   '/info.html',
   '/learn.html',
   '/timeline.html',
-  '/leaderboard.html',
   '/verify-email.html',
 ];
 
@@ -42,7 +40,6 @@ var LANDING_PATHS = {
   '/legal.html': 1,
   '/blog.html': 1,
   '/post.html': 1,
-  '/leaderboards.html': 1,
   '/surveys.html': 1,
   '/survey.html': 1,
   '/versions.html': 1,

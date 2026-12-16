@@ -14,7 +14,6 @@
     <script src="/shared/theme.js"></script>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/muscle-map.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
     <link rel="stylesheet" href="/css/app-nav.css">
     <link rel="stylesheet" href="/css/workout-dashboard.css">
     <link rel="stylesheet" href="/css/settings-app.css">
@@ -28,15 +27,6 @@
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <span class="sidebar-label">Settings</span>
             </button>
@@ -48,27 +38,25 @@
             <span class="dash-rocky-setup-mark" aria-hidden="true">R</span>
             <div class="dash-rocky-setup-copy">
                 <p class="dash-rocky-setup-title">Hold it — your schedule isn't set up yet.</p>
-                <p class="dash-rocky-setup-text">Add practice nights and game days for each sport so Rocky can plan lifting around your real week. <a href="/customize" class="dash-rocky-setup-link">Set up in User settings →</a></p>
+                <p class="dash-rocky-setup-text">Add practice nights and game days for each sport so Rocky can plan lifting around your real week. <a href="/you" class="dash-rocky-setup-link">Set up under You →</a></p>
             </div>
         </div>
         <div class="rocky-sport-alerts" data-rocky-sport-alerts hidden></div>
 
-        <div class="dash-home-stage">
-            <header class="dash-plan-header">
-                <div class="dash-plan-heading">
-                    <h1 class="dash-plan-title" id="home-welcome-title">Welcome back</h1>
-                    <p class="dash-plan-date" id="dash-plan-date">—</p>
+        <div class="app-page-title-chrome" data-app-page-title-chrome>
+            <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+            <div class="app-page-title-chrome__inner">
+                <div class="app-page-title-chrome__row">
+                    <div class="app-page-title-chrome__heading">
+                        <header class="dash-header">
+                            <h1 class="dash-plan-title" id="home-welcome-title" data-app-page-title>Today</h1>
+                        </header>
+                    </div>
                 </div>
-                <div class="dash-plan-tools">
-                    <button type="button" class="dash-tool-btn sidebar-settings-trigger" id="dash-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-controls="home-settings-dialog" title="Settings">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="3"/>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                        </svg>
-                    </button>
-                </div>
-            </header>
+            </div>
+        </div>
 
+        <div class="dash-home-stage">
             <div class="pwa-update-banner" id="pwa-update-banner" hidden role="status" aria-live="polite">
                 <p class="pwa-update-banner__copy"><strong>Update available.</strong> A new version of Strongman AI is ready.</p>
                 <div class="pwa-update-banner__actions">
@@ -83,140 +71,84 @@
             <p id="dash-athlete-context" hidden></p>
             <p id="dash-eyebrow" hidden></p>
 
-            <div class="dash-home-body">
-                <div class="dash-home-aside">
-                    <section class="dash-summary" aria-label="Weekly summary">
-                        <div class="dash-ring-wrap" id="dash-ring-wrap">
-                            <button type="button" class="dash-ring-btn" id="dash-ring-btn" aria-haspopup="dialog" aria-controls="dash-ring-dialog" aria-label="Weekly progress — change what this measures">
-                                <svg class="dash-ring" viewBox="0 0 80 80" id="dash-week-ring" aria-hidden="true">
-                                    <circle class="dash-ring-track" cx="40" cy="40" r="32" />
-                                    <circle class="dash-ring-fill" id="dash-week-ring-fill" cx="40" cy="40" r="32" />
-                                </svg>
-                                <div class="dash-ring-label">
-                                    <span class="dash-ring-pct" id="dash-week-ring-pct">0%</span>
-                                    <span class="dash-ring-tag" id="dash-ring-tag">Week</span>
-                                </div>
-                            </button>
-                        </div>
-                        <button type="button" class="dash-status-card" id="dash-status-card" aria-haspopup="dialog" aria-controls="dash-rank-dialog" aria-label="Training rank — view title ladder">
-                            <span class="dash-status-icon" aria-hidden="true">★</span>
-                            <div class="dash-status-copy">
-                                <p class="dash-status-title" id="dash-status-title">Kickoff</p>
-                                <p class="dash-status-sub" id="dash-status-sub">Level 1 · next title at 11</p>
-                            </div>
-                            <span class="dash-status-pill" id="dash-status-pill">Lv 1</span>
-                        </button>
-                    </section>
-
-                    <section class="dash-week" aria-label="This week" id="dash-week-strip"></section>
+            <section class="dash-badges-strip" id="dash-badges-strip" hidden aria-label="New badges">
+                <div class="dash-badges-head">
+                    <h2 class="dash-badges-title">New badges</h2>
+                    <button type="button" class="dash-badges-dismiss" id="dash-badges-dismiss">Dismiss</button>
                 </div>
+                <div class="dash-badges-list" id="dash-badges-list"></div>
+            </section>
 
-                <section class="dash-badges-strip" id="dash-badges-strip" hidden aria-label="New badges">
-                    <div class="dash-badges-head">
-                        <h2 class="dash-badges-title">New badges</h2>
-                        <button type="button" class="dash-badges-dismiss" id="dash-badges-dismiss">Dismiss</button>
-                    </div>
-                    <div class="dash-badges-list" id="dash-badges-list"></div>
+            <div class="dash-home-body">
+                <section class="dash-section dash-section--today" aria-labelledby="home-welcome-title">
+                    <p class="dash-section-blurb" id="dash-today-blurb" hidden></p>
+                    <div class="dash-today-options dash-coach-tips" id="dash-today-options" aria-label="Today’s options"></div>
+                    <span id="dash-start-workout" hidden aria-hidden="true"></span>
+                    <span id="dash-create-workout" hidden aria-hidden="true"></span>
+                    <span id="dash-comp-workout-title" hidden></span>
+                    <span id="dash-create-workout-title" hidden></span>
+                    <span id="dash-start-hint" hidden></span>
+                    <span id="dash-hero-duration" hidden></span>
                 </section>
 
-                <section class="dash-agenda" aria-label="Today’s complications" id="dash-agenda">
-                    <div class="dash-agenda-group">
-                        <h2 class="dash-agenda-label">
-                            Train
-                        </h2>
-                        <button type="button" class="dash-comp" id="dash-start-workout">
-                            <span class="dash-comp-copy">
-                                <strong class="dash-comp-title" id="dash-comp-workout-title">Gym: Start workout</strong>
-                                <span class="dash-comp-desc" id="dash-start-hint">Today’s session</span>
-                            </span>
-                            <span class="dash-comp-meta" id="dash-hero-duration">~45 min</span>
-                            <span class="dash-comp-icon dash-comp-icon--lift" aria-hidden="true">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M6 7h12M6 17h12M9 7v10M15 7v10M4 10v4M20 10v4"/></svg>
-                            </span>
-                            <span class="dash-comp-chevron" aria-hidden="true">›</span>
+                <section class="dash-section dash-section--snapshot" aria-labelledby="dash-section-snapshot-title">
+                    <div class="dash-section-head dash-section-head--snapshot">
+                        <h2 class="dash-section-title" id="dash-section-snapshot-title">Your snapshot</h2>
+                        <button type="button" class="dash-snapshot-report-link" id="dash-snapshot-full-report" aria-haspopup="dialog" aria-controls="dash-tip-why-dialog">
+                            View Your Full Report
                         </button>
                     </div>
-
-                    <div class="dash-agenda-group dash-agenda-group--xp" aria-label="Experience">
-                        <h2 class="dash-agenda-label">XP</h2>
-                        <div class="dash-xp-card" id="dash-xp-card">
-                            <div class="dash-xp-top">
-                                <span class="dash-xp-level" id="dash-xp-level">Level 1</span>
-                                <span class="dash-xp-total" id="dash-xp-total">0 XP</span>
+                    <p class="dash-section-blurb" id="dash-snapshot-blurb" hidden>Feedback on recent training — and what I’d prioritize next.</p>
+                    <div class="dash-snapshot-options dash-coach-tips" aria-label="Training snapshot">
+                        <article class="dash-tip dash-snapshot-option dash-snapshot-card" id="dash-coach-tip-1">
+                            <div class="dash-snapshot-card-main">
+                                <div class="dash-snapshot-card-body">
+                                    <header class="dash-tip-head dash-tip-head--today">
+                                        <span class="dash-tip-index" id="dash-coach-tip-1-index" aria-label="Priority 1">01</span>
+                                        <h3 class="dash-tip-issue dash-tip-issue--sub" id="dash-coach-tip-1-title">Consistency has declined</h3>
+                                    </header>
+                                    <p class="dash-snapshot-rec" id="dash-coach-tip-1-fix">Do the recommended session and log it.</p>
+                                    <span id="dash-coach-tip-1-problem" hidden></span>
+                                </div>
+                                <div class="dash-snapshot-visual" id="dash-coach-tip-1-visual" aria-hidden="true"></div>
                             </div>
-                            <div class="dash-xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dash-xp-track" aria-label="Progress to next level">
-                                <div class="dash-xp-fill" id="dash-xp-fill"></div>
+                            <div class="dash-snapshot-card-footer">
+                                <a class="dash-cta dash-cta--recommended dash-snapshot-action" id="dash-coach-tip-1-action" href="/log#split">
+                                    <span class="dash-cta-label">Apply Changes to Your Plan</span>
+                                    <span class="dash-cta-arrow" aria-hidden="true">→</span>
+                                </a>
+                                <button type="button" class="dash-today-more" id="dash-coach-tip-1-why" hidden aria-haspopup="dialog" aria-controls="dash-tip-why-dialog">
+                                    <span class="dash-today-more-label">Why I'm saying this</span>
+                                    <span class="dash-today-more-chevron" aria-hidden="true">→</span>
+                                </button>
                             </div>
-                            <p class="dash-xp-meta" id="dash-xp-meta">0 / 100 XP to Level 2</p>
-                        </div>
-                    </div>
-
-                    <div class="dash-agenda-group" aria-label="Coach tips">
-                        <h2 class="dash-agenda-label">
-                            Coach
-                        </h2>
-                        <a href="/coach" class="dash-comp" id="dash-coach-tip-1">
-                            <span class="dash-comp-copy">
-                                <strong class="dash-comp-title" id="dash-coach-tip-1-title">Build the habit</strong>
-                                <span class="dash-comp-desc" id="dash-coach-tip-1-body">Ask Rocky for today’s coaching note.</span>
-                            </span>
-                            <span class="dash-comp-icon dash-comp-icon--rocky" aria-hidden="true">R</span>
-                            <span class="dash-comp-chevron" aria-hidden="true">›</span>
-                        </a>
-                        <a href="/coach" class="dash-comp" id="dash-coach-tip-2">
-                            <span class="dash-comp-copy">
-                                <strong class="dash-comp-title" id="dash-coach-tip-2-title">Stay honest</strong>
-                                <span class="dash-comp-desc" id="dash-coach-tip-2-body">Log lifts so tips get sharper every week.</span>
-                            </span>
-                            <span class="dash-comp-icon dash-comp-icon--rocky" aria-hidden="true">R</span>
-                            <span class="dash-comp-chevron" aria-hidden="true">›</span>
-                        </a>
+                        </article>
+                        <article class="dash-tip dash-snapshot-option dash-snapshot-card" id="dash-coach-tip-2">
+                            <div class="dash-snapshot-card-main">
+                                <div class="dash-snapshot-card-body">
+                                    <header class="dash-tip-head dash-tip-head--today">
+                                        <span class="dash-tip-index" id="dash-coach-tip-2-index" aria-label="Priority 2">02</span>
+                                        <h3 class="dash-tip-issue dash-tip-issue--sub" id="dash-coach-tip-2-title">Logging detail is insufficient</h3>
+                                    </header>
+                                    <p class="dash-snapshot-rec" id="dash-coach-tip-2-fix">Log weights and reps before you leave.</p>
+                                    <span id="dash-coach-tip-2-problem" hidden></span>
+                                </div>
+                                <div class="dash-snapshot-visual" id="dash-coach-tip-2-visual" aria-hidden="true"></div>
+                            </div>
+                            <div class="dash-snapshot-card-footer">
+                                <a class="dash-cta dash-cta--recommended dash-snapshot-action" id="dash-coach-tip-2-action" href="/log">
+                                    <span class="dash-cta-label">Open log</span>
+                                    <span class="dash-cta-arrow" aria-hidden="true">→</span>
+                                </a>
+                                <button type="button" class="dash-today-more" id="dash-coach-tip-2-why" hidden aria-haspopup="dialog" aria-controls="dash-tip-why-dialog">
+                                    <span class="dash-today-more-label">Why I'm saying this</span>
+                                    <span class="dash-today-more-chevron" aria-hidden="true">→</span>
+                                </button>
+                            </div>
+                        </article>
                     </div>
                 </section>
             </div>
-
-            <section class="dash-more" aria-label="More from your training">
-                <h2 class="dash-more-label">This week</h2>
-                <div class="dash-stats-grid" id="dash-stats-grid">
-                    <div class="dash-stat">
-                        <span class="dash-stat-value" id="dash-stat-week">0</span>
-                        <span class="dash-stat-label">Sessions</span>
-                    </div>
-                    <div class="dash-stat">
-                        <span class="dash-stat-value" id="dash-stat-streak">0</span>
-                        <span class="dash-stat-label">Streak</span>
-                    </div>
-                    <div class="dash-stat">
-                        <span class="dash-stat-value" id="dash-stat-volume">0</span>
-                        <span class="dash-stat-label">Sets</span>
-                    </div>
-                    <div class="dash-stat">
-                        <span class="dash-stat-value" id="dash-stat-total">0</span>
-                        <span class="dash-stat-label">All-time</span>
-                    </div>
-                </div>
-
-                <div class="dash-quick-wrap">
-                    <h2 class="dash-more-label">Quick access</h2>
-                    <div class="dash-quick-grid">
-                        <a href="/log" class="dash-quick-link">Muscle Summary</a>
-                        <a href="/coach" class="dash-quick-link">Coach</a>
-                        <a href="/log#stats" class="dash-quick-link">Progress</a>
-                        <a href="/profile" class="dash-quick-link">Profile</a>
-                        <a href="/customize" class="dash-quick-link">Settings</a>
-                        <a href="/learn" class="dash-quick-link">Learn</a>
-                    </div>
-                </div>
-
-                <div class="dash-rw-wrap">
-                    <div class="dash-rw-head">
-                        <h2 class="dash-more-label" id="dash-rw-label">Recent workouts</h2>
-                        <a class="dash-rw-all" href="/log#archive">View all</a>
-                    </div>
-                    <div class="dash-rw-list" id="dash-rw-rail" role="list" aria-labelledby="dash-rw-label"></div>
-                    <p class="dash-rw-empty" id="dash-rw-empty" hidden>Nothing logged yet. Finish a session and it will show up here.</p>
-                </div>
-            </section>
 
             <!-- Compatibility hooks for existing JS -->
             <span id="dash-hero-focus" hidden></span>
@@ -272,15 +204,9 @@
                 <button type="button" class="home-settings-close" id="home-settings-close" aria-label="Close settings">×</button>
             </header>
             <div class="home-settings-body">
-                <p class="settings-hub-intro">Theme, log view, notifications, and app preferences. Equipment, schedule, and goals live in User settings under You.</p>
+                <p class="settings-hub-intro">Log view and app preferences. Account, schedule, and goals live under You.</p>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <p class="home-settings-hint">Choose a named palette. Your pick saves across the app.</p>
-                    <div class="home-settings-theme-row" role="group" aria-label="Color theme">
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="home-settings-radio-label"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
+                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Log</h3>
                     <label class="home-settings-field-label" for="settings-preferred-log-style">Preferred log view</label>
                     <select id="settings-preferred-log-style" class="home-settings-select">
                         <option value="coach">Coach</option>
@@ -292,7 +218,7 @@
                 </section>
                 <section class="home-settings-section settings-hub-section--hidden-workout" aria-labelledby="settings-account-heading">
                     <h3 class="home-settings-section-title" id="settings-account-heading">Account &amp; setup</h3>
-                    <a href="/profile" class="home-settings-link">Profile</a>
+                    <a href="/you" class="home-settings-link">You</a>
                 </section>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-units-heading">
                     <h3 class="home-settings-section-title" id="settings-units-heading">Units &amp; region</h3>
@@ -362,7 +288,6 @@
                 </section>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-privacy-heading">
                     <h3 class="home-settings-section-title" id="settings-privacy-heading">Privacy</h3>
-                    <label class="home-settings-toggle"><input type="checkbox" id="settings-profile-public" class="home-settings-checkbox" checked> Public profile on leaderboards</label>
                     <label class="home-settings-toggle"><input type="checkbox" id="settings-show-activity" class="home-settings-checkbox" checked> Show activity to friends</label>
                 </section>
                 <section class="home-settings-section home-settings-section--footer settings-buddy-card" aria-labelledby="settings-about-heading">
@@ -378,44 +303,35 @@
         </div>
     </div>
 
-    <div class="dash-day-backdrop" id="dash-ring-backdrop" aria-hidden="true"></div>
-    <div class="dash-day-dialog" id="dash-ring-dialog" role="dialog" aria-modal="true" aria-labelledby="dash-ring-dialog-title" aria-hidden="true" hidden>
-        <div class="dash-day-panel">
-            <header class="dash-day-header">
-                <div>
-                    <p class="dash-day-kicker">Dashboard circle</p>
-                    <h2 class="dash-day-title" id="dash-ring-dialog-title">What should this measure?</h2>
+    <div class="coach-report-backdrop" id="dash-tip-why-backdrop" aria-hidden="true"></div>
+    <div class="coach-report" id="dash-tip-why-dialog" role="dialog" aria-modal="true" aria-labelledby="dash-tip-why-title" aria-hidden="true" hidden>
+        <div class="coach-report-panel">
+            <header class="coach-report-header">
+                <div class="coach-report-heading">
+                    <p class="coach-report-kicker">Coach report</p>
+                    <h2 class="coach-report-title" id="dash-tip-why-title">Why this stands out</h2>
                 </div>
-                <button type="button" class="dash-day-close" id="dash-ring-close" aria-label="Close">×</button>
+                <button type="button" class="coach-report-close" id="dash-tip-why-close" aria-label="Close">×</button>
             </header>
-            <div class="dash-day-body" id="dash-ring-body">
-                <button type="button" class="dash-ring-option is-active" data-ring-metric="week_sessions">
-                    <strong>Workouts this week</strong>
-                    <span>Percent of your weekly session goal completed.</span>
-                </button>
-                <button type="button" class="dash-ring-option" data-ring-metric="goal_progress">
-                    <strong>Toward a goal</strong>
-                    <span>Increase or decrease toward a target like bodyweight or a lift PR.</span>
-                </button>
-                <button type="button" class="dash-ring-option" data-ring-metric="coming_soon" disabled>
-                    <strong>More options</strong>
-                    <span>Coming soon — you'll unlock these as "dashboard circle" features land.</span>
-                </button>
+            <div class="coach-report-scroll" id="dash-tip-why-body">
+                <p class="coach-report-summary" id="dash-tip-why-summary"></p>
+                <section class="coach-report-block">
+                    <h3 class="coach-report-label">The issue</h3>
+                    <p class="coach-report-issue" id="dash-tip-why-issue"></p>
+                </section>
+                <section class="coach-report-block">
+                    <h3 class="coach-report-label">Why it stands out</h3>
+                    <p class="coach-report-copy" id="dash-tip-why-copy"></p>
+                </section>
+                <section class="coach-report-block">
+                    <h3 class="coach-report-label">What this means</h3>
+                    <p class="coach-report-copy" id="dash-tip-why-reassurance"></p>
+                </section>
+                <section class="coach-report-block coach-report-block--last">
+                    <h3 class="coach-report-label">What to do</h3>
+                    <p class="coach-report-copy" id="dash-tip-why-next"></p>
+                </section>
             </div>
-        </div>
-    </div>
-
-    <div class="dash-day-backdrop" id="dash-rank-backdrop" aria-hidden="true"></div>
-    <div class="dash-day-dialog" id="dash-rank-dialog" role="dialog" aria-modal="true" aria-labelledby="dash-rank-dialog-title" aria-hidden="true" hidden>
-        <div class="dash-day-panel">
-            <header class="dash-day-header">
-                <div>
-                    <p class="dash-day-kicker">Training ranks</p>
-                    <h2 class="dash-day-title" id="dash-rank-dialog-title">Title ladder</h2>
-                </div>
-                <button type="button" class="dash-day-close" id="dash-rank-close" aria-label="Close">×</button>
-            </header>
-            <div class="dash-day-body" id="dash-rank-body"></div>
         </div>
     </div>
 
@@ -438,10 +354,8 @@
     <script src="/shared/app-notifications.js"></script>
     <script src="/shared/notification-bell.js"></script>
     <script src="/shared/push-client.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/site-footer-email.js"></script>
     <script src="/shared/workout-log.js"></script>

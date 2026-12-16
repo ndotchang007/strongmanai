@@ -25,46 +25,48 @@
     box-sizing: border-box;
     display: inline-grid;
     place-items: center;
-    width: 2.35rem;
-    height: 2.35rem;
-    min-width: 2.35rem;
-    min-height: 2.35rem;
-    max-width: 2.35rem;
-    max-height: 2.35rem;
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    max-width: 2rem;
+    max-height: 2rem;
     aspect-ratio: 1 / 1;
     padding: 0;
-    border: 1px solid var(--border-mid, #555);
-    border-radius: 50%;
-    background: var(--bg-elevated, #121212);
+    border: none;
+    border-radius: 0;
+    background: transparent;
     color: var(--text-muted, #888);
     cursor: pointer;
     box-shadow: none;
     line-height: 0;
     overflow: visible;
-    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    transition: color 0.15s ease;
 }
 
 .notif-bell-btn:hover,
 .notif-bell-btn:focus-visible
 {
-    color: var(--text-secondary, #bbb);
-    border-color: var(--border-strong, #888);
+    color: var(--text-primary, #fff);
+    border: none;
     outline: none;
     transform: none;
     box-shadow: none;
+    background: transparent;
 }
 
 .notif-bell-btn[aria-expanded="true"]
 {
     color: var(--text-primary, #fff);
-    border-color: var(--border-strong, #888);
+    border: none;
     box-shadow: none;
+    background: transparent;
 }
 
 .notif-bell-icon
 {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     display: block;
 }
 
@@ -250,11 +252,14 @@ html[data-theme="light"] .notif-bell-panel
 
     .notif-bell-btn
     {
-        width: 2.35rem;
-        height: 2.35rem;
-        min-width: 2.35rem;
-        min-height: 2.35rem;
-        max-width: 2.35rem;
-        max-height: 2.35rem;
+        width: 2rem;
+        height: 2rem;
+        min-width: 2rem;
+        min-height: 2rem;
+        max-width: 2rem;
+        max-height: 2rem;
+        border: none;
+        border-radius: 0;
+        background: transparent;
     }
 }

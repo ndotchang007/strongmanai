@@ -135,6 +135,9 @@
     return Math.round(w / s) * s;
   }
 
+  // Guard against accidental predictLoad ↔ ProgressionEngine.recommend recursion.
+  var predictLoadDepth = 0;
+
   /**
    * Placeholder predictor — history first, then beginner defaults.
    * Hook final research algorithm here later.
@@ -146,20 +149,30 @@
     var metric =
       opts.units === 'metric' || (user && user.measurement === 'metric');
 
-    if (window.ProgressionEngine && typeof window.ProgressionEngine.recommend === 'function') {
-      var rec = window.ProgressionEngine.recommend(name, { metric: metric });
-      if (rec && rec.weight != null) {
-        return {
-          weight: rec.weight,
-          reps: rec.reps,
-          sets: rec.sets,
-          source: 'progression_engine',
-          note: (rec.reasons || []).join('\n'),
-          reasons: rec.reasons || [],
-          action: rec.action,
-          old: rec.old,
-          scores: rec.scores,
-        };
+    if (
+      predictLoadDepth === 0 &&
+      !opts.skipProgression &&
+      window.ProgressionEngine &&
+      typeof window.ProgressionEngine.recommend === 'function'
+    ) {
+      predictLoadDepth += 1;
+      try {
+        var rec = window.ProgressionEngine.recommend(name, { metric: metric });
+        if (rec && rec.weight != null) {
+          return {
+            weight: rec.weight,
+            reps: rec.reps,
+            sets: rec.sets,
+            source: 'progression_engine',
+            note: (rec.reasons || []).join('\n'),
+            reasons: rec.reasons || [],
+            action: rec.action,
+            old: rec.old,
+            scores: rec.scores,
+          };
+        }
+      } finally {
+        predictLoadDepth -= 1;
       }
     }
 
