@@ -46,7 +46,7 @@
       title: 'Add a new exercise',
       date: 'July 6, 2026',
       summary:
-        'Missing a lift or event from our exercise database? Tell us the name, category, and any common aliases so we can add it for leaderboards and workout logging.',
+        'Missing a lift or event from our exercise database? Tell us the name, category, and any common aliases so we can add it for workout logging.',
       eyebrow: 'Exercise database',
       questions: [
         {
@@ -109,7 +109,6 @@
           options: [
             'Smarter AI workout generation',
             'Better tracking & analytics',
-            'Leaderboards & competition',
             'Mobile experience',
             'Integrations (Strava, Apple Health, etc.)',
             'Something else',

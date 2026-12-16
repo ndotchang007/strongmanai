@@ -372,6 +372,40 @@
     return { over: over, under: under };
   }
 
+  function coachFocusName(label) {
+    var l = String(label || '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/quad|leg/.test(l)) return 'legs';
+    if (/hamstring/.test(l)) return 'hamstrings';
+    if (/glute/.test(l)) return 'glutes';
+    if (/shoulder/.test(l)) return 'shoulders';
+    if (/arm/.test(l)) return 'arms';
+    if (/chest/.test(l)) return 'chest';
+    if (/back/.test(l)) return 'back';
+    if (/core/.test(l)) return 'core';
+    return l || 'that area';
+  }
+
+  /** Singular, sentence-case area label for formal snapshot headers (e.g. legs → Leg). */
+  function formalAreaLabel(label) {
+    var n = coachFocusName(label);
+    var map = {
+      legs: 'Leg',
+      hamstrings: 'Hamstring',
+      glutes: 'Glute',
+      shoulders: 'Shoulder',
+      arms: 'Arm',
+      chest: 'Chest',
+      back: 'Back',
+      core: 'Core',
+    };
+    if (map[n]) return map[n];
+    if (!n || n === 'that area') return 'Training';
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
   function buildCoachingCallouts(sessions, opts) {
     opts = opts || {};
     var callouts = [];
@@ -385,34 +419,58 @@
 
     if (beginner) {
       callouts.push({
-        text: 'New to working out? Learn here',
+        text: 'New to training? Start with the beginner guide.',
         tone: 'neutral',
         linkHref: '/learn',
         linkLabel: 'Beginner guide',
+        issue: 'Beginner foundations are required',
+        headline: 'Start with the beginner guide.',
+        problem: 'Skip the basics and form breaks stick.',
+        fix: 'Open the beginner guide before you load heavy.',
+        why:
+          'Your profile is set to Beginner, so learning comes first. Form, machines, and simple progressions matter more than heavy loading right now.',
       });
     }
 
     if (!list.length) {
       if (beginner) {
         callouts.push({
-          text: 'No sessions yet — ask Rocky for a simple machine workout and hit Start workout on Home.',
+          text: 'No sessions yet — ask Rocky for a simple machine workout, then start from Home.',
           tone: 'neutral',
-          linkHref: '/coach',
-          linkLabel: 'Ask Rocky',
+          linkHref: '/log?workout=1',
+          linkLabel: 'Start workout',
+          issue: 'Training data is unavailable',
+          headline: 'Log your first workout.',
+          problem: 'No logged session means nothing to coach from.',
+          fix: 'Start a simple workout from Home or Log and save it.',
+          why:
+            'Without a logged session, there is nothing to score or correct. One simple workout unlocks balance checks, overload tracking, and sharper tips.',
         });
         return callouts.slice(0, limit);
       }
       if (!hasSeenInfoGuide()) {
         callouts.push({
-          text: 'Woah there — you look new here. Head to the info page and learn what to do on Strongman AI.',
+          text: 'Finish the product guide first so your logging stays intentional.',
           tone: 'neutral',
           linkHref: '/info',
           linkLabel: 'Open the guide',
+          issue: 'Product setup is incomplete',
+          headline: 'Finish the product guide.',
+          problem: 'Logging without orientation gets messy fast.',
+          fix: 'Finish the guide, then log one intentional workout.',
+          why:
+            'The product guide is unfinished and there are still no workouts logged. Orientation first avoids random logging — then coaching can run from real sessions.',
         });
       } else {
         callouts.push({
-          text: 'No workouts logged yet. The barbell is getting lonely — go say hi.',
-          tone: 'tease',
+          text: 'No workouts logged yet. Log your first session to unlock personal coaching.',
+          tone: 'neutral',
+          issue: 'Training log is empty',
+          headline: 'Log your first session.',
+          problem: 'An empty log keeps coaching generic.',
+          fix: 'Do one workout today and log the sets.',
+          why:
+            'Your account is set up, but there are still zero sessions to analyze. The first logged workout turns generic advice into personal callouts.',
         });
       }
       return callouts.slice(0, limit);
@@ -421,15 +479,27 @@
     if (!hasConsistentUse(list)) {
       if (beginner) {
         callouts.push({
-          text: 'Keep logging — after a week of consistent training, Rocky’s tips get sharper. Stick with machines and cables for now.',
+          text: 'Keep logging — after a week of consistent training, tips get sharper. Prefer machines and cables for now.',
           tone: 'neutral',
-          linkHref: hasSeenLearnGuide() ? '/coach' : '/learn',
-          linkLabel: hasSeenLearnGuide() ? 'Ask Rocky' : 'Beginner guide',
+          linkHref: hasSeenLearnGuide() ? '/log?workout=1' : '/learn',
+          linkLabel: hasSeenLearnGuide() ? 'Start workout' : 'Beginner guide',
+          issue: 'Training history is insufficient',
+          headline: 'Train consistently this week.',
+          problem: 'Sparse logs keep coaching cautious.',
+          fix: 'Train and log for a full week on machines and cables.',
+          why:
+            'About a week of consistent logs is needed before muscle-balance and overload patterns are trustworthy. Early tips stay measured so beginners build the habit without noisy criticism.',
         });
       } else {
         callouts.push({
-          text: 'You seem new here — better criticism will come after a week of consistent use.',
+          text: 'Build a week of consistent sessions — coaching gets sharper with more history.',
           tone: 'neutral',
+          issue: 'Training history is insufficient',
+          headline: 'Train consistently this week.',
+          problem: 'Not enough history yet for precise callouts.',
+          fix: 'Log sessions across the next seven days.',
+          why:
+            'There are not enough recent sessions to call out overwork, under-training, or stalled lifts with confidence. Consistency over the next week is what makes the coaching precise.',
         });
       }
       return callouts.slice(0, limit);
@@ -438,32 +508,70 @@
     var balance = analyzeMuscleBalance(list);
     if (balance.over.length) {
       var o = balance.over[0];
+      var oName = coachFocusName(o.label);
+      var oFormal = formalAreaLabel(o.label);
       callouts.push({
         text:
-          'You hit ' +
           o.label +
-          ' ' +
+          ' appears in ' +
           o.hits +
-          ' times in the last 7 days — that’s overworking the area. Give it more recovery before you bury it again.',
+          ' of your last 7 days — that area needs more recovery before the next hard exposure.',
         tone: 'warn',
+        issue: oFormal + ' training load is elevated',
+        headline: 'Give your ' + oName + ' more recovery.',
+        problem: 'Too much ' + oName + ' work raises injury risk.',
+        fix: 'Keep ' + oName + ' light or off your next hard session.',
+        why:
+          o.label +
+          ' showed up in ' +
+          o.hits +
+          ' sessions over the last 7 days — above the recovery threshold for that area. High weekly hit rate matters because connective tissue and performance usually need more rest between hard exposures.',
       });
     }
     if (balance.under.length) {
       var u = balance.under[0];
-      var gapLabel = u.days >= 900 ? 'basically ever' : u.days + ' days';
+      var uName = coachFocusName(u.label);
+      var uFormal = formalAreaLabel(u.label);
+      var gapLabel = u.days >= 900 ? 'rarely' : u.days + ' days';
       callouts.push({
         text:
           u.days >= 900
-            ? 'Your logs barely touch ' + u.label + '. Under-training that area will catch up with you.'
-            : "You haven't trained " + u.label + ' in ' + gapLabel + '. That’s under-training — slot it back in.',
-        tone: 'tease',
+            ? u.label + ' barely appears in your logs. Prioritize it in the next few sessions.'
+            : u.label + ' has not been trained in ' + gapLabel + '. Slot it back into the split.',
+        tone: 'neutral',
+        issue: uFormal + ' volume is insufficient',
+        headline: 'You need to train ' + uName + '.',
+        problem: 'Skipping ' + uName + ' builds imbalances and hurts athleticism.',
+        fix: 'Add ' + uName + ' to your next one or two sessions.',
+        action: { label: 'Apply Changes to Your Plan', href: '/log#split', intent: 'rebalance' },
+        why:
+          u.days >= 900
+            ? 'Across your logged history, ' +
+              u.label +
+              ' barely appears. Neglected areas tend to become weak links for injury risk and long-term progress.'
+            : u.label +
+              ' has not been trained in ' +
+              u.days +
+              ' days — past the under-training threshold. Long gaps matter because strength and tissue resilience drop when stimulus disappears.',
       });
       if (balance.under.length > 1 && callouts.length < limit) {
         var u2 = balance.under[1];
         if (u2.days < 900 && u2.days >= 10) {
+          var u2Name = coachFocusName(u2.label);
+          var u2Formal = formalAreaLabel(u2.label);
           callouts.push({
-            text: u2.label + ' is also quiet (' + u2.days + ' days). Balance the split.',
-            tone: 'tease',
+            text: u2.label + ' is also under-trained (' + u2.days + ' days). Rebalance the split.',
+            tone: 'neutral',
+            issue: u2Formal + ' volume is insufficient',
+            headline: 'Train ' + u2Name + ' again.',
+            problem: u2Name + ' has been cold for ' + u2.days + ' days.',
+            fix: 'Add a ' + u2Name + ' movement to your next session.',
+            action: { label: 'Apply Changes to Your Plan', href: '/log#split', intent: 'rebalance' },
+            why:
+              u2.label +
+              ' is another cold spot at ' +
+              u2.days +
+              ' days. Multiple under-trained areas in the same week usually means the split is skewed, not just one missed session.',
           });
         }
       }
@@ -475,7 +583,7 @@
       var verb =
         top.changePct < 0
           ? 'slipped about ' + Math.abs(top.changePct) + '%'
-          : 'hasn’t moved';
+          : 'has not moved';
       callouts.push({
         text:
           top.name +
@@ -485,8 +593,19 @@
           top.sessions +
           ' logs (~' +
           top.days +
-          ' days). No progressive overload — add a little weight, a rep, or tighten rest.',
+          ' days). Add a little load, a rep, or tighten rest.',
         tone: 'warn',
+        issue: 'Progress on ' + top.name + ' has stalled',
+        headline: 'Progress ' + top.name + '.',
+        problem: 'Same load week after week stalls strength.',
+        fix: 'Add weight, a rep, or tighten rest on ' + top.name + '.',
+        why:
+          top.name +
+          ' has shown little or no progress across ' +
+          top.sessions +
+          ' recent logs (~' +
+          top.days +
+          ' days). Flat or declining load matters because progressive overload is the main driver of getting stronger — repeating the same stimulus usually means the lift needs a nudge.',
       });
       if (stalled.length > 1 && callouts.length < limit) {
         callouts.push({
@@ -496,8 +615,14 @@
               .map(function (s) {
                 return s.name;
               })
-              .join(' and ') + ' look stuck too. Chase small week-to-week wins.',
-          tone: 'tease',
+              .join(' and ') + ' also look stalled. Chase small week-to-week wins.',
+          tone: 'neutral',
+          issue: 'Progress across multiple lifts has stalled',
+          headline: 'Chase small weekly wins.',
+          problem: 'Several lifts are stalled at once.',
+          fix: 'Progress one primary lift by a small margin.',
+          why:
+            'More than one lift is stuck at the same time. That often points to recovery, effort, or programming — not just one stubborn exercise.',
         });
       }
     }
@@ -507,8 +632,17 @@
       return x.id === 'quads' || x.id === 'hamstrings';
     })) {
       callouts.push({
-        text: "You haven't trained legs in " + legDays + ' days. Talk about a bro split.',
-        tone: 'tease',
+        text: 'No leg work in ' + legDays + ' days. Schedule a lower-body session this week.',
+        tone: 'warn',
+        issue: 'Leg volume is insufficient',
+        headline: 'You need to train legs.',
+        problem: 'Skipping legs builds imbalances and hurts athleticism.',
+        fix: 'Schedule a lower-body session this week.',
+        action: { label: 'Apply Changes to Your Plan', href: '/log#split', intent: 'rebalance' },
+        why:
+          'No leg work has shown up in ' +
+          legDays +
+          ' days. Lower-body gaps matter quickly because legs are large muscle groups and skipping them skews total training stimulus and athleticism.',
       });
     }
 
@@ -519,8 +653,14 @@
         text:
           'Your last ' +
           pushLabel +
-          " didn't include any chest work — bench, flies, or push-ups would balance things out.",
-        tone: 'tease',
+          ' had no chest work — add a press, fly, or push-up variation next time.',
+        tone: 'neutral',
+        issue: 'Push sessions lack chest work',
+        headline: 'Add chest to push days.',
+        problem: 'Push without chest leaves the session incomplete.',
+        fix: 'Add a press, fly, or push-up next push day.',
+        why:
+          'Your most recent push-labeled session had no chest movements. Push days are usually built around horizontal pressing — skipping chest often means an incomplete session, not a deliberate specialization.',
       });
     }
 
@@ -528,16 +668,36 @@
     if (avgIntensity != null && avgIntensity >= 78) {
       callouts.push({
         text: beginner
-          ? "You're pushing pretty hard — leave 1–2 reps in the tank and keep form clean."
-          : "You're pushing too hard during your workouts! Slow down before you get injured!",
+          ? 'Effort is running high — leave 1–2 reps in reserve and keep form clean.'
+          : 'Recent sessions are running very hard. Dial intensity down before form or recovery slip.',
         tone: 'warn',
+        issue: 'Training intensity is elevated',
+        headline: 'Dial intensity down.',
+        problem: 'Near-max effort every set raises injury risk.',
+        fix: beginner
+          ? 'Leave 1–2 reps in reserve on primary lifts.'
+          : 'Keep 1–2 reps in reserve on main sets.',
+        why:
+          'Recent sessions average around ' +
+          Math.round(avgIntensity) +
+          '% effort. Sustained high intensity raises injury risk and form breakdown when every set is taken to the edge.',
       });
     } else if (avgIntensity != null && avgIntensity <= 35 && list.length >= 3) {
       callouts.push({
         text: beginner
           ? 'Sessions have been light lately — when form feels solid, nudge the weight up a little.'
-          : 'Your last few sessions were softer than a yoga mat. Time to turn up the heat.',
-        tone: 'tease',
+          : 'Recent sessions have been too easy to drive progress. Raise load or effort on primary lifts.',
+        tone: 'neutral',
+        issue: 'Training intensity is low',
+        headline: 'Raise effort on primary lifts.',
+        problem: 'Sessions have been too light to drive progress.',
+        fix: beginner
+          ? 'Nudge main-lift weight up when form feels solid.'
+          : 'Increase load or effort on primary lifts.',
+        why:
+          'Recent sessions average around ' +
+          Math.round(avgIntensity) +
+          '% effort. Persistently light work limits progress once technique is solid.',
       });
     }
 
@@ -547,8 +707,17 @@
       callouts.push({
         text:
           daysSinceWorkout +
-          ' days without a workout? Your muscles filed a missing persons report.',
-        tone: 'tease',
+          ' days since your last workout. Resume this week to protect momentum.',
+        tone: 'warn',
+        issue: 'Training gap is extended',
+        headline: 'Get back in the gym.',
+        problem: 'Long gaps kill momentum and weekly volume.',
+        fix: 'Complete one session in the next two days.',
+        action: { label: 'Apply Changes to Your Plan', href: '/log#split', intent: 'ease_back' },
+        why:
+          'It has been ' +
+          daysSinceWorkout +
+          ' days since your last logged session. Gaps of five or more days erode momentum and weekly volume — and make the weekly coaching read noisier.',
       });
     }
 
@@ -563,8 +732,14 @@
       });
     if (armOnlyWeek) {
       callouts.push({
-        text: 'Arms every session this week? Even your sleeves are confused.',
-        tone: 'tease',
+        text: 'This week looks arm-dominant. Add legs or a full push session for balance.',
+        tone: 'warn',
+        issue: 'Training week is arm-dominant',
+        headline: 'Balance beyond arms.',
+        problem: 'An arms-only week underdevelops larger muscle groups.',
+        fix: 'Add legs or a full push day this week.',
+        why:
+          'Every session this week looks arm-dominant with little legs or push work. Fine as a short specialty block — risky as the default pattern.',
       });
     }
 
@@ -572,8 +747,18 @@
     var pullDays = daysSinceLastMatch(list, PULL_PATTERNS);
     if (pushDays != null && pullDays != null && pushDays <= 3 && pullDays >= 14) {
       callouts.push({
-        text: 'All push, no pull — enjoy that hunchback cosplay.',
-        tone: 'tease',
+        text: 'Push work is current, but pull is ' + pullDays + ' days cold. Rebalance the next session.',
+        tone: 'warn',
+        issue: 'Pull volume is insufficient',
+        headline: 'You need more pull work.',
+        problem: 'Push without pull stresses posture and shoulders.',
+        fix: 'Make the next session pull-focused.',
+        why:
+          'You trained push recently (within ' +
+          pushDays +
+          ' days) but pull work is ' +
+          pullDays +
+          ' days cold. Strong pressing without pulling often pulls posture and shoulder health the wrong way.',
       });
     }
 
@@ -589,8 +774,16 @@
         });
         if (!trainedToday) {
           callouts.push({
-            text: 'Today is ' + todayName + ' on your split. The gym is waiting.',
+            text: 'Today is ' + todayName + ' on your split. Complete it to stay on plan.',
             tone: 'neutral',
+            issue: 'Scheduled session is pending',
+            headline: 'Do today’s ' + todayName + '.',
+            problem: 'Skipping a split day leaves weekly volume incomplete.',
+            fix: 'Start today’s planned workout and log it.',
+            why:
+              'Your saved split lists today as ' +
+              todayName +
+              ', and nothing is logged yet. Missing a scheduled session breaks the plan you already chose.',
           });
         }
       }
@@ -598,8 +791,14 @@
 
     if (!callouts.length) {
       callouts.push({
-        text: "You're showing up and training smart. Rocky approves — for now.",
+        text: 'Training looks balanced and disciplined. Keep the habits that earned this week.',
         tone: 'neutral',
+        issue: 'Training remains on track',
+        headline: 'Keep doing what works.',
+        problem: 'No red flags — don’t drift from the habits that got you here.',
+        fix: 'Show up, progress one lift, and log honestly.',
+        why:
+          'Recent volume, balance, overload, and intensity look clean — no sharp outlier. Protect the habits that produced this read.',
       });
     }
 

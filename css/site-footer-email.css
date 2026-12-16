@@ -208,30 +208,38 @@ html[data-theme="light"] .site-footer--app
     margin: 0 auto;
 }
 
-.footer-app-link
+/* One style for every app-footer control (Terms, Privacy, Report, …) */
+.site-footer--app .footer-link
 {
-    font-family: var(--font, var(--font, "DM Sans", system-ui, sans-serif));
-    font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.38);
-    text-decoration: none;
-    background: none;
-    border: none;
+    appearance: none;
+    display: inline;
+    margin: 0;
     padding: 0.15rem 0.2rem;
+    border: none;
+    background: none;
+    font-family: var(--font, "DM Sans", system-ui, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.38);
     cursor: pointer;
     transition: color 0.15s ease;
 }
 
-html[data-theme="light"] .footer-app-link
+html[data-theme="light"] .site-footer--app .footer-link
 {
     color: rgba(0, 0, 0, 0.42);
 }
 
-.footer-app-link:hover
+.site-footer--app .footer-link:hover
 {
     color: rgba(255, 255, 255, 0.62);
 }
 
-html[data-theme="light"] .footer-app-link:hover
+html[data-theme="light"] .site-footer--app .footer-link:hover
 {
     color: rgba(0, 0, 0, 0.65);
 }
@@ -240,6 +248,9 @@ html[data-theme="light"] .footer-app-link:hover
 {
     color: rgba(255, 255, 255, 0.18);
     font-size: 0.72rem;
+    margin: 0;
+    padding: 0;
+    line-height: 1.3;
     user-select: none;
 }
 
@@ -252,6 +263,6 @@ html[data-theme="light"] .footer-app-sep
 {
     body .site-footer--app
     {
-        padding-bottom: calc(0.65rem + 52px + 1.65rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(0.65rem + var(--app-bottom-nav-height, 80px) + 1.65rem + env(safe-area-inset-bottom, 0px));
     }
 }

@@ -35,9 +35,9 @@
         ? window.AthleteContext.isSportFocusedGoal(ctx)
         : true;
     var link = el.querySelector('.dash-rocky-setup-link');
-    var linkHref = link ? link.getAttribute('href') || '/customize' : '/customize';
+    var linkHref = link ? link.getAttribute('href') || '/you' : '/you';
     var linkLabel =
-      link && link.textContent ? link.textContent.trim() : 'Finish in User settings →';
+      link && link.textContent ? link.textContent.trim() : 'Finish under You →';
 
     if (!sportFocused) {
       titleEl.textContent = 'Quick tune-up — set your training preferences.';

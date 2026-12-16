@@ -1,7 +1,7 @@
 /*
  * Global overlay z-index — keeps popups, settings, and notifications above page UI.
  * Loaded via theme.css. Uses !important so later stylesheets cannot bury modals.
- * System blockers (server-wake, tester-gate) stay above these intentionally.
+ * System blockers (tester-gate) stay above these intentionally.
  */
 
 /* —— Backdrops & dimming layers —— */
@@ -12,6 +12,7 @@
 .create-audio-overlay-backdrop,
 .tracking-archive-video-backdrop,
 .dash-day-backdrop,
+.coach-report-backdrop,
 .coach-know-backdrop,
 .wt-form-tip-backdrop,
 .ig-desktop-blocker-backdrop,
@@ -28,6 +29,7 @@
 .create-audio-overlay-modal,
 .tracking-archive-video-modal,
 .dash-day-dialog,
+.coach-report,
 .coach-know-drawer,
 .wt-form-tip-dialog,
 .ig-desktop-blocker,

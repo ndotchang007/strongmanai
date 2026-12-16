@@ -13,7 +13,10 @@
     flex-direction: column;
     gap: 1.15rem;
     min-width: 0;
-    padding: 1.35rem 1.45rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    padding:
+        max(1.35rem, calc(0.85rem + env(safe-area-inset-top, 0px)))
+        1.45rem
+        calc(1.5rem + env(safe-area-inset-bottom, 0px));
     color: var(--text-primary, #fff);
     font-family: var(--font, "DM Sans", system-ui, sans-serif);
 }
@@ -23,9 +26,42 @@
     .create-main
     {
         max-width: 68rem;
-        padding: 2.25rem 2.5rem 3rem;
+        padding:
+            max(2.25rem, calc(1.25rem + env(safe-area-inset-top, 0px)))
+            2.5rem
+            3rem;
         gap: 1.65rem;
     }
+}
+
+/* Match the dashboard gutters (.dash-home). The log page zeroes .main-wrap
+   padding, so its side padding carries the wrap gutter too. */
+body[data-current-page="log"] .create-main.log-main,
+body[data-current-page="log"] .log-main
+{
+    max-width: calc(36rem + 2 * clamp(1rem, 3vw, 2rem));
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: calc(2.25rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(clamp(1rem, 3vw, 2rem) + 1.5rem);
+    padding-right: calc(clamp(1rem, 3vw, 2rem) + 1.5rem);
+}
+
+@media (max-width: 900px)
+{
+    body[data-current-page="log"] .create-main.log-main,
+    body[data-current-page="log"] .log-main
+    {
+        padding-top: calc(2.75rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(var(--app-bottom-nav-height, 80px) + 1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* The dashboard carries its own bottom-nav clearance instead of padding the wrap. */
+body[data-current-page="log"] .main-wrap
+{
+    padding-bottom: 0;
 }
 
 .create-mode-header
@@ -3507,7 +3543,7 @@
 {
     .create-main
     {
-        padding-top: 2rem;
+        padding-top: max(2rem, calc(1.1rem + env(safe-area-inset-top, 0px)));
     }
 }
 
@@ -6137,4 +6173,985 @@
 body[data-current-page="log"]:has(#create-panel-split:not([hidden])) .log-plan-header
 {
     flex-shrink: 0;
+}
+
+/* —— Log calendar (homepage rhythm) —— */
+
+.log-main
+{
+    max-width: calc(36rem + 2 * clamp(1rem, 3vw, 2rem));
+}
+
+.log-home-stage
+{
+    width: 100%;
+}
+
+.log-home-stage[hidden]
+{
+    display: none !important;
+}
+
+.log-browse-body
+{
+    width: 100%;
+}
+
+.log-section--browse
+{
+    gap: 1.1rem;
+}
+
+.log-browse-head
+{
+    align-items: flex-start;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border-strong, rgba(255, 255, 255, 0.28));
+}
+
+.log-new-entry-cta
+{
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent, #ff4d0d);
+    font-family: var(--font);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: #0b0b0b;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.08s ease;
+}
+
+.log-new-entry-cta:hover,
+.log-new-entry-cta:focus-visible
+{
+    background: color-mix(in srgb, var(--accent, #ff4d0d) 88%, #fff);
+}
+
+.log-new-entry-cta:active
+{
+    transform: scale(0.98);
+}
+
+.log-schedule-btn
+{
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.45rem 0 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--font);
+    font-size: 0.92rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.2;
+    color: var(--text-muted, #999);
+    cursor: pointer;
+    text-align: right;
+    max-width: none;
+}
+
+.log-schedule-btn:hover,
+.log-schedule-btn:focus-visible
+{
+    filter: none;
+    color: var(--text-secondary);
+}
+
+.log-schedule-btn.is-active
+{
+    outline: none;
+    color: var(--text-secondary);
+}
+
+.log-schedule-btn-arrow
+{
+    font-size: 0.85em;
+    line-height: 1;
+}
+
+.log-schedule-btn .split-tab-badge
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.28rem;
+    border-radius: 999px;
+    background: var(--text-muted, #999);
+    color: var(--bg-page, #141414);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.log-schedule-btn .split-tab-badge[hidden]
+{
+    display: none !important;
+}
+
+.log-cards-view
+{
+    margin-top: 0.65rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border-strong, rgba(255, 255, 255, 0.28));
+}
+
+.log-cards-view .log-timeline-title
+{
+    display: block;
+    margin: 0;
+    font-family: var(--font);
+    font-size: clamp(1.28rem, 4.2vw, 1.45rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-transform: none;
+    color: var(--text-primary);
+}
+
+.log-cards-view .log-timeline-head
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+}
+
+/* Borderless timeline: one vertical rail through dot centers */
+.log-cards-view .log-tl-list
+{
+    position: relative;
+    gap: 0;
+}
+
+.log-cards-view .log-tl-rail-line
+{
+    position: absolute;
+    left: calc(0.625rem - 1px);
+    width: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--text-muted, #999) 45%, transparent);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.log-cards-view .log-tl-rail-line[hidden]
+{
+    display: none !important;
+}
+
+.log-cards-view .log-tl-item
+{
+    grid-template-columns: 1.25rem 1fr;
+    gap: 1rem;
+    padding: 0.65rem 0 0.95rem;
+}
+
+.log-cards-view .log-tl-item::before
+{
+    display: none;
+}
+
+.log-cards-view .log-tl-rail
+{
+    position: relative;
+    z-index: 1;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.2rem;
+}
+
+.log-cards-view .log-tl-icon
+{
+    position: relative;
+    z-index: 1;
+    width: 0.82rem;
+    height: 0.82rem;
+    border-radius: 999px;
+    border: 2px solid var(--text-muted, #999);
+    background: var(--bg-page, #141414);
+    box-sizing: border-box;
+}
+
+.log-cards-view .log-tl-icon svg
+{
+    display: none;
+}
+
+.log-cards-view .log-tl-item--workout .log-tl-icon
+{
+    border-color: #34d399;
+    background: #34d399;
+}
+
+.log-cards-view .log-tl-item--pr .log-tl-icon
+{
+    border-color: #facc15;
+    background: #facc15;
+}
+
+.log-cards-view .log-tl-item--note .log-tl-icon,
+.log-cards-view .log-tl-item--signal .log-tl-icon
+{
+    border-color: var(--accent, #ff4d0d);
+    background: var(--accent, #ff4d0d);
+}
+
+.log-cards-view .log-tl-item--injury .log-tl-icon,
+.log-cards-view .log-tl-item--problem .log-tl-icon
+{
+    border-color: var(--log-injury, #ff3040);
+    background: var(--log-injury, #ff3040);
+}
+
+.log-cards-view .log-tl-card
+{
+    padding: 0.05rem 0 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    gap: 0.2rem;
+}
+
+.log-cards-view .log-tl-item--clickable:hover .log-tl-card,
+.log-cards-view .log-tl-item--clickable:focus-within .log-tl-card
+{
+    border: none;
+    background: transparent;
+}
+
+.log-cards-view .log-tl-item--clickable:hover .log-tl-title,
+.log-cards-view .log-tl-item--clickable:focus-within .log-tl-title
+{
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cards-view .log-tl-list--compact
+{
+    gap: 0;
+}
+
+.log-cards-view .log-tl-item--compact
+{
+    padding: 0.55rem 0 0.75rem;
+}
+
+.log-cards-view .log-tl-item--compact .log-tl-card
+{
+    gap: 0;
+    min-width: 0;
+}
+
+.log-cards-view .log-tl-compact-trigger
+{
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.2rem 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.log-cards-view .log-tl-compact-trigger:focus-visible
+{
+    outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.log-cards-view .log-tl-compact-row
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+}
+
+.log-cards-view .log-tl-item--compact .log-tl-compact-trigger .log-tl-title
+{
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font);
+    font-size: clamp(1.05rem, 3.6vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+.log-cards-view .log-tl-item--compact .log-tl-compact-trigger .log-tl-day
+{
+    flex-shrink: 0;
+    font-family: var(--font);
+    font-size: clamp(0.88rem, 3vw, 0.95rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary, var(--text-muted, #a1a1aa));
+    white-space: nowrap;
+}
+
+.log-cards-view .log-tl-compact-trigger:hover .log-tl-title,
+.log-cards-view .log-tl-item--expanded .log-tl-compact-trigger .log-tl-title
+{
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cards-view .log-tl-expand
+{
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.45rem 0 0.2rem;
+}
+
+.log-cards-view .log-tl-kind
+{
+    font-size: 0.72rem;
+}
+
+.log-cards-view .log-tl-value
+{
+    font-size: 1.45rem;
+}
+
+.log-cards-view .log-tl-line
+{
+    font-size: 0.92rem;
+    line-height: 1.45;
+    white-space: normal;
+}
+
+.log-cards-view .log-tl-action
+{
+    font-size: 0.82rem;
+    padding: 0.45rem 0.85rem;
+}
+
+.log-cards-view .log-tl-expand[hidden]
+{
+    display: none !important;
+}
+
+.log-cards-view .log-tl-item--expanded .log-tl-expand
+{
+    animation: log-tl-expand-in 0.18s ease-out;
+}
+
+@keyframes log-tl-expand-in
+{
+    from
+    {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to
+    {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.log-cards-view .log-tl-item--compact .log-tl-card-head
+{
+    margin: 0;
+}
+
+.log-cards-view .log-tl-item--compact .log-tl-actions
+{
+    margin-top: 0.35rem;
+}
+
+.log-calendar-view,
+.log-cards-view
+{
+    --log-injury: #ff3040;
+}
+
+.log-cal-nav
+{
+    display: grid;
+    grid-template-columns: 2.25rem 1fr 2.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.15rem 0 0.85rem;
+}
+
+.log-cal-month-label
+{
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1.05rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-align: center;
+    flex: 1 1 auto;
+}
+
+.log-cal-nav-btn
+{
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.log-cal-nav-btn:hover,
+.log-cal-nav-btn:focus-visible
+{
+    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--accent, #ff4d0d) 45%, var(--border-subtle));
+}
+
+.log-cal-weekdays
+{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.2rem;
+    margin-bottom: 0.35rem;
+}
+
+.log-cal-weekdays span
+{
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted, #999);
+    padding: 0.2rem 0;
+}
+
+.log-calendar
+{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+}
+
+.log-cal-day
+{
+    appearance: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 2.9rem;
+    aspect-ratio: 1 / 1;
+    padding: 0.3rem 0.1rem;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    font: inherit;
+    transition: background 0.12s ease;
+}
+
+.log-cal-day:hover:not(:disabled),
+.log-cal-day:focus-visible:not(:disabled)
+{
+    background: color-mix(in srgb, var(--accent, #ff4d0d) 10%, transparent);
+}
+
+.log-cal-day.is-outside
+{
+    opacity: 0;
+    pointer-events: none;
+}
+
+.log-cal-day.is-today .log-cal-day-num
+{
+    color: var(--accent, #ff4d0d);
+    font-weight: 800;
+}
+
+.log-cal-day.is-selected
+{
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.log-cal-day.is-selected::before
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--accent, #ff4d0d);
+    border-radius: 0;
+}
+
+.log-cal-day.is-selected .log-cal-day-num
+{
+    position: relative;
+    z-index: 1;
+    color: var(--text-primary, #fff);
+    font-weight: 800;
+}
+
+.log-cal-day.is-selected.is-today .log-cal-day-num
+{
+    color: var(--text-primary, #fff);
+}
+
+.log-cal-day.is-selected .log-cal-day-dots
+{
+    position: relative;
+    z-index: 1;
+    visibility: hidden;
+}
+
+.log-cal-day-num
+{
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1;
+}
+
+.log-cal-day-dots
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    min-height: 0.35rem;
+}
+
+.log-cal-dot
+{
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 999px;
+    background: var(--accent, #ff4d0d);
+}
+
+.log-cal-dot--workout
+{
+    background: #34d399;
+}
+
+.log-cal-dot--pr
+{
+    background: #facc15;
+}
+
+.log-cal-dot--note
+{
+    background: var(--accent, #ff4d0d);
+}
+
+.log-cal-dot--injury
+{
+    background: var(--log-injury, #ff3040);
+}
+
+.log-cal-legend
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem 1.15rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.log-cal-legend li
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary, var(--text-muted, #a1a1aa));
+}
+
+.log-cal-legend .log-cal-dot
+{
+    width: 0.52rem;
+    height: 0.52rem;
+    flex-shrink: 0;
+}
+
+.log-cal-day-detail
+{
+    margin-top: 1.6rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border-strong, rgba(255, 255, 255, 0.28));
+}
+
+.log-cal-day-detail[hidden]
+{
+    display: none !important;
+}
+
+.log-cal-day-detail-head
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+}
+
+.log-cal-day-detail-kicker
+{
+    margin: 0 0 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted, #999);
+}
+
+.log-cal-day-detail-title
+{
+    margin: 0;
+    font-family: var(--font);
+    font-size: clamp(1.45rem, 4.5vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+
+.log-cal-day-detail-clear
+{
+    appearance: none;
+    flex: 0 0 auto;
+    border: none;
+    background: transparent;
+    padding: 0.35rem 0;
+    font-family: var(--font);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted, #999);
+    cursor: pointer;
+}
+
+.log-cal-day-detail-clear[hidden]
+{
+    display: none !important;
+}
+
+.log-cal-day-detail-clear:hover
+{
+    color: var(--text-secondary);
+}
+
+.log-cal-day-detail-list
+{
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.log-cal-day-detail-list:empty
+{
+    display: none;
+}
+
+.log-cal-day-group
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.log-cal-entry
+{
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    width: 100%;
+    padding: 0.7rem 0;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.log-cal-entry:last-child
+{
+    border-bottom: none;
+}
+
+.log-cal-entry:hover .log-cal-entry-title,
+.log-cal-entry:focus-visible .log-cal-entry-title
+{
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cal-entry-kind
+{
+    margin: 0 0 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cal-entry-kind--workout
+{
+    color: #34d399;
+}
+
+.log-cal-entry-kind--pr
+{
+    color: #facc15;
+}
+
+.log-cal-entry-kind--note
+{
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cal-entry-kind--injury
+{
+    color: var(--log-injury, #ff3040);
+}
+
+.log-cal-entry-title
+{
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.log-cal-entry-detail
+{
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+.log-cal-day-detail-empty
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.log-cal-day-detail-empty[hidden]
+{
+    display: none !important;
+}
+
+.log-cal-day-detail-empty-text
+{
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted, #999);
+}
+
+.log-new-entry-cta--day
+{
+    margin: 0;
+    background: transparent;
+    color: var(--accent, #ff4d0d);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #ff4d0d) 55%, transparent);
+}
+
+.log-new-entry-cta--day:hover,
+.log-new-entry-cta--day:focus-visible
+{
+    background: color-mix(in srgb, var(--accent, #ff4d0d) 12%, transparent);
+    color: var(--accent, #ff4d0d);
+}
+
+.log-cards-view[hidden],
+.log-calendar-view[hidden]
+{
+    display: none !important;
+}
+
+@media (max-width: 480px)
+{
+    .log-new-entry-cta
+    {
+        min-height: 2.6rem;
+        padding: 0 0.95rem;
+        font-size: 0.88rem;
+    }
+
+    .log-cal-weekdays,
+    .log-calendar
+    {
+        gap: 0.15rem;
+    }
+
+    .log-cal-day
+    {
+        min-height: 2.6rem;
+        border-radius: 10px;
+    }
+
+    .log-cal-day.is-selected,
+    .log-cal-day.is-selected::before
+    {
+        border-radius: 0;
+    }
+
+    .log-cards-view
+    {
+        margin-top: 0.55rem;
+        padding-top: 1.05rem;
+    }
+
+    .log-cards-view .log-timeline-head
+    {
+        margin-bottom: 1.5rem;
+    }
+
+    .log-cards-view .log-tl-item--compact
+    {
+        padding: 0.65rem 0 0.85rem;
+    }
+
+    .log-cards-view .log-tl-compact-row
+    {
+        gap: 0.75rem 1.1rem;
+    }
+
+    .log-cal-legend
+    {
+        justify-content: flex-start;
+        gap: 0.3rem 0.85rem;
+    }
+
+    .log-cal-day-detail-empty
+    {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .log-new-entry-cta--day
+    {
+        width: 100%;
+    }
+}
+
+.log-routine-hero
+{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.log-routine-back
+{
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0 0 0.15rem;
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #999);
+    cursor: pointer;
+}
+
+.log-routine-back:hover
+{
+    color: var(--text-secondary);
+}
+
+.log-routine-hero .create-split-heading
+{
+    font-size: clamp(1.7rem, 5vw, 2.05rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-transform: none;
+    color: var(--text-primary);
+    line-height: 1.05;
+}
+
+body[data-current-page="log"]:has(#create-panel-split:not([hidden])) .log-routine-hero .create-split-heading
+{
+    display: none;
+}
+
+.log-routine-lede
+{
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    max-width: 36em;
+}
+
+body[data-current-page="log"]:has(#create-panel-split:not([hidden])) .log-main
+{
+    max-width: 68rem;
+}
+
+/* App footer bar: unified via .site-footer--app .footer-link */
+
+body[data-current-page="log"] #app-bottom-nav .notif-bell,
+body[data-current-page="log"] .notif-bell
+{
+    display: none !important;
 }

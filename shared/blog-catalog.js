@@ -259,7 +259,7 @@
         {
           heading: 'Source of truth',
           paragraphs: [
-            'Implementation: secretlair/frontend/shared/progression-engine.js (recommend, readinessFromUser, fatigueHints, stepSize, epleyE1rm, projectGoal). Integration: workout-predict.js, workout-tracker.js, coach-thread.js. Landing demo: STEPS[] inside index.html. Backend AI: progressiveOverloadService.js via routes/recommend.js.',
+            'Implementation: frontend/shared/progression-engine.js (recommend, readinessFromUser, fatigueHints, stepSize, epleyE1rm, projectGoal). Integration: workout-predict.js, workout-tracker.js, coach-thread.js. Landing demo: STEPS[] inside index.html. Backend AI: progressiveOverloadService.js via routes/recommend.js.',
             'If the copy on the marketing page and the numbers in workout mode ever disagree, trust ProgressionEngine — and this article.',
           ],
         },
@@ -478,43 +478,7 @@
         {
           heading: 'Why keep analysis in-product',
           paragraphs: [
-            'Export-to-spreadsheet workflows break the loop between coach advice and measured progress. Keeping charts next to Rocky and the leaderboard means the same session data fuels coaching, ranking, and reflection — one log, many surfaces.',
-          ],
-        },
-      ],
-    },
-    {
-      slug: 'rank-leaderboards',
-      eyebrow: 'Feature',
-      category: 'Product',
-      title: 'Rank: exercise boards, streaks, timed events, and head-to-head',
-      date: 'July 4, 2026',
-      readMinutes: 5,
-      summary:
-        'Global, Friends, and Followers filters across lift boards, streak rankings, timed events, and email-invite competitions with post-workout check-ins.',
-      sections: [
-        {
-          heading: 'Competition that fits real sports',
-          paragraphs: [
-            'Not every PR is a barbell number. Rank includes exercise leaderboards with database-validated lift search, streak boards for consistency, and timed-event boards for running and swimming — so the Rank tab feels like an athletic scoreboard, not only a powerlifting list.',
-          ],
-        },
-        {
-          heading: 'Social scope without losing focus',
-          paragraphs: [
-            'Global / Friends / Followers filters let athletes zoom from the world to their circle. Head-to-head competitions use email invites and post-workout check-ins so rivalries stay tied to real logged sessions.',
-          ],
-          bullets: [
-            'Lift search with validation and suggestions',
-            'Streak rankings for showing up',
-            'Timed boards for running and swimming',
-            'Weights display in preferred units (lb or kg)',
-          ],
-        },
-        {
-          heading: 'Public by design',
-          paragraphs: [
-            'Leaderboards remain viewable without signing in — a deliberate growth surface. Logged-in athletes get the richer filters and competition tools; visitors still see the competitive pulse of the product.',
+            'Export-to-spreadsheet workflows break the loop between coach advice and measured progress. Keeping charts next to Rocky means the same session data fuels coaching and reflection — one log, many surfaces.',
           ],
         },
       ],
@@ -622,7 +586,7 @@
         {
           heading: 'Closing the loop',
           paragraphs: [
-            'Surveys only matter if they change the product. Several 1.1 and 1.2 items — beginner guide, clearer settings, leaderboard validation — came from the same feedback channels Surveys now formalizes.',
+            'Surveys only matter if they change the product. Several 1.1 and 1.2 items — beginner guide, clearer settings, exercise validation — came from the same feedback channels Surveys now formalizes.',
           ],
         },
       ],

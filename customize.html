@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="strongman-api-base" content="https://strongmanai-api.onrender.com/api/v1">
-    <title>Strongman AI – User settings</title>
+    <title>Strongman AI – You</title>
     <link rel="icon" type="image/png" href="/assets/logo.png">
     <link rel="apple-touch-icon" href="/assets/app-icon-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,29 +19,19 @@
     <link rel="stylesheet" href="/css/notification-bell.css">
     <link rel="stylesheet" href="/css/settings-app.css">
     <link rel="stylesheet" href="/css/settings-buddy.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
     <link rel="stylesheet" href="/css/customize.css">
     <link rel="stylesheet" href="/css/home-gym-scan.css">
     <link rel="stylesheet" href="/css/athlete-sports.css">
     <link rel="stylesheet" href="/css/info-tip.css">
     <link rel="stylesheet" href="/css/workout-dashboard.css">
 </head>
-<body class="customize-page" data-current-page="customize">
+<body class="customize-page" data-current-page="you">
     <aside class="site-sidebar" id="site-sidebar" aria-label="Main navigation">
         <div class="sidebar-brand">
             <span class="sidebar-logo">STRONGMAN <span class="sidebar-logo-ai">AI</span></span>
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <span class="sidebar-label">Settings</span>
             </button>
@@ -61,14 +51,19 @@
                 <p class="customize-setup-banner-title">Almost there — lock in your schedule</p>
                 <p class="customize-setup-banner-text">For each sport, pick school or club, set practice nights and game/meet days, and choose your season phase. Rocky uses this to plan lifting around your real week.</p>
             </div>
-            <header class="user-settings-hero">
-                <p class="user-settings-eyebrow">Under You · v1.3</p>
-                <h1 class="user-settings-title">User settings</h1>
-                <p class="user-settings-lead">Your account, goals, session caps, and optional sports schedule — everything Rocky uses to coach you.</p>
-                <a href="/info" class="user-settings-info-link">New here? Read the guide →</a>
-            </header>
+            <div class="app-page-title-chrome" data-app-page-title-chrome>
+                <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+                <div class="app-page-title-chrome__inner">
+                    <header class="user-settings-hero app-page-title-chrome__heading">
+                        <p class="user-settings-eyebrow">You · v1.3</p>
+                        <h1 class="user-settings-title" data-app-page-title>Your setup</h1>
+                        <p class="user-settings-lead">Account, goals, session caps, and sports schedule — everything Rocky uses to coach you.</p>
+                        <a href="/info" class="user-settings-info-link">New here? Read the guide →</a>
+                    </header>
+                </div>
+            </div>
 
-            <section class="buddy-form-wrap" aria-label="User settings">
+            <section class="buddy-form-wrap" aria-label="Your setup">
                 <div id="user-account-mount"></div>
                 <div id="customize-sports-mount" class="sports-editor-mount"></div>
                 <div class="customize-split-redirect" id="customize-split-redirect">
@@ -81,7 +76,7 @@
                 <div id="customize-form-mount"></div>
                 <div class="customize-actions">
                     <button type="button" class="customize-save-btn" id="customize-save-btn">Save changes</button>
-                    <a href="/coach" class="customize-secondary-link">Chat with Rocky →</a>
+                    <a href="/stats" class="customize-secondary-link">View your stats →</a>
                 </div>
                 <p class="customize-completion" id="customize-completion">Let's fill in a few things…</p>
             </section>
@@ -112,15 +107,7 @@
                 <button type="button" class="home-settings-close" id="home-settings-close" aria-label="Close settings">×</button>
             </header>
             <div class="home-settings-body">
-                <p class="settings-hub-intro">Theme, notifications, and app preferences. You're on User settings for account and training details.</p>
-                <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <div class="home-settings-theme-row settings-theme-pills" role="group" aria-label="Color theme">
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
-                </section>
+                <p class="settings-hub-intro">Notifications and app preferences. Account and training details are on this page.</p>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-units-heading">
                     <h3 class="home-settings-section-title" id="settings-units-heading">Units</h3>
                     <select id="settings-units-select" class="home-settings-select settings-buddy-select">
@@ -170,10 +157,8 @@
     <script src="/shared/api.js"></script>
     <script src="/shared/known-notes.js"></script>
     <script src="/shared/notification-bell.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/info-tip.js"></script>
     <script src="/shared/sport-database.js"></script>

@@ -62,6 +62,12 @@
   function setActivePanel(panelKey) {
     if (!tabLayout) return;
     if (panelKey === 'prs' || panelKey === 'pr') panelKey = 'archive';
+    if (panelKey === 'stats' && !document.getElementById('tracking-panel-stats')) {
+      if (location.pathname.indexOf('/stats') === -1) {
+        window.location.href = '/stats';
+      }
+      return;
+    }
     tabLayout.setAttribute('data-active-panel', panelKey);
     var panelMap = {
       stats: document.getElementById('tracking-panel-stats'),
@@ -110,7 +116,7 @@
       } else {
         setActivePanel(key);
       }
-      var hashMap = { stats: '#stats', archive: '#archive' };
+      var hashMap = { archive: '#archive' };
       if (hashMap[key] && history.replaceState) {
         history.replaceState(null, '', location.pathname + location.search + hashMap[key]);
       }
@@ -1307,7 +1313,7 @@
   var tlPrBackdrop = document.getElementById('tl-pr-backdrop');
   var tlPrForm = document.getElementById('tl-pr-form');
   var tlPrError = document.getElementById('tl-pr-error');
-  var tlNewOpenBtn = document.getElementById('log-timeline-new-entry');
+  var tlNewOpenBtns = document.querySelectorAll('[data-tl-new-open]');
   var tlNewDialog = document.getElementById('tl-new-dialog');
   var tlNewBackdrop = document.getElementById('tl-new-backdrop');
   var tlEventDialog = document.getElementById('tl-event-dialog');
@@ -1443,7 +1449,9 @@
     r.addEventListener('change', syncTlPrPanels);
   });
 
-  if (tlNewOpenBtn) tlNewOpenBtn.addEventListener('click', openTlNewDialog);
+  tlNewOpenBtns.forEach(function (btn) {
+    btn.addEventListener('click', openTlNewDialog);
+  });
   var tlNewCloseBtn = document.getElementById('tl-new-close');
   if (tlNewCloseBtn) tlNewCloseBtn.addEventListener('click', closeTlNewDialog);
   if (tlNewBackdrop) tlNewBackdrop.addEventListener('click', closeTlNewDialog);
@@ -2795,9 +2803,112 @@
     return btn;
   }
 
+  function isLogPastEntriesSurface() {
+    return !!(
+      archiveViewRoot &&
+      archiveViewRoot.closest &&
+      archiveViewRoot.closest('.log-cards-view')
+    );
+  }
+
+  function syncLogCardsTimelineRail(listEl) {
+    if (!listEl || !listEl.classList.contains('log-tl-list--compact')) return;
+    var line = listEl.querySelector('.log-tl-rail-line');
+    if (!line) {
+      line = document.createElement('span');
+      line.className = 'log-tl-rail-line';
+      line.setAttribute('aria-hidden', 'true');
+      listEl.insertBefore(line, listEl.firstChild);
+    }
+    var icons = listEl.querySelectorAll('.log-tl-rail .log-tl-icon');
+    if (icons.length < 2) {
+      line.hidden = true;
+      return;
+    }
+    var listRect = listEl.getBoundingClientRect();
+    var firstRect = icons[0].getBoundingClientRect();
+    var lastRect = icons[icons.length - 1].getBoundingClientRect();
+    var top = firstRect.top + firstRect.height / 2 - listRect.top;
+    var bottom = lastRect.top + lastRect.height / 2 - listRect.top;
+    line.hidden = false;
+    line.style.top = top + 'px';
+    line.style.height = Math.max(0, bottom - top) + 'px';
+  }
+
+  function createTimelineRail(type) {
+    var rail = document.createElement('span');
+    rail.className = 'log-tl-rail';
+    rail.setAttribute('aria-hidden', 'true');
+    var icon = document.createElement('span');
+    icon.className = 'log-tl-icon';
+    icon.innerHTML = timelineIconHtml(type === 'pr' ? 'milestone' : type);
+    rail.appendChild(icon);
+    return rail;
+  }
+
+  function appendTimelineEntryExtras(card, ev, session, pr, li) {
+    if (pr) {
+      var value = document.createElement('div');
+      value.className = 'log-tl-value';
+      value.textContent = pr.valueDisplay || '—';
+      card.appendChild(value);
+    }
+
+    var lines = document.createElement('div');
+    lines.className = 'log-tl-lines';
+    timelineDetailLines(ev).forEach(function (text) {
+      var line = document.createElement('div');
+      line.className = 'log-tl-line';
+      line.textContent = text;
+      lines.appendChild(line);
+    });
+    if (lines.childNodes.length) card.appendChild(lines);
+
+    var actions = document.createElement('div');
+    actions.className = 'log-tl-actions';
+    appendTimelineEntryActions(actions, ev, session, pr, null);
+    if (actions.childNodes.length) card.appendChild(actions);
+  }
+
+  function appendTimelineEntryActions(actions, ev, session, pr, li) {
+    if (session) {
+      if (li) {
+        li.classList.add('log-tl-item--clickable');
+        li.setAttribute('data-session-open', session.id || '');
+      }
+      var openBtn = timelineActionBtn('Open');
+      openBtn.setAttribute('data-session-open', session.id || '');
+      var editBtn = timelineActionBtn('Edit');
+      editBtn.classList.add('tracking-session-edit-btn');
+      editBtn.setAttribute('data-session-edit-for', session.id || '');
+      var deleteBtn = timelineActionBtn('Delete', 'danger');
+      deleteBtn.classList.add('tracking-session-delete-btn');
+      deleteBtn.setAttribute('data-session-delete-for', session.id || '');
+      actions.appendChild(openBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(deleteBtn);
+    } else if (pr) {
+      if (li) {
+        li.classList.add('log-tl-item--clickable');
+        li.setAttribute('data-pr-open', pr.id || pr.clientId || '');
+      }
+      var updateBtn = timelineActionBtn('Update');
+      updateBtn.setAttribute('data-pr-open', pr.id || pr.clientId || '');
+      actions.appendChild(updateBtn);
+    } else if (ev.source === 'custom' && ev.editable) {
+      var editEvBtn = timelineActionBtn('Edit');
+      editEvBtn.setAttribute('data-tl-edit', ev.id || '');
+      var deleteEvBtn = timelineActionBtn('Delete', 'danger');
+      deleteEvBtn.setAttribute('data-tl-delete', ev.id || '');
+      actions.appendChild(editEvBtn);
+      actions.appendChild(deleteEvBtn);
+    }
+  }
+
   function buildArchiveTimeline(events) {
     var wrap = document.createElement('ol');
-    wrap.className = 'log-tl-list';
+    var compact = isLogPastEntriesSurface();
+    wrap.className = 'log-tl-list' + (compact ? ' log-tl-list--compact' : '');
     wrap.setAttribute('role', 'list');
 
     (events || []).forEach(function (ev) {
@@ -2806,87 +2917,71 @@
       var pr = ev.pr;
 
       var li = document.createElement('li');
-      li.className = 'log-tl-item log-tl-item--' + type;
+      li.className = 'log-tl-item log-tl-item--' + type + (compact ? ' log-tl-item--compact' : '');
 
-      var rail = document.createElement('span');
-      rail.className = 'log-tl-rail';
-      rail.setAttribute('aria-hidden', 'true');
-      var icon = document.createElement('span');
-      icon.className = 'log-tl-icon';
-      icon.innerHTML = timelineIconHtml(type === 'pr' ? 'milestone' : type);
-      rail.appendChild(icon);
+      var dateStr = ev.date || (session && session.date) || '';
+      var titleText = ev.title || (session ? sessionDisplayTitle(session) : 'Entry');
 
+      var rail = createTimelineRail(type);
       var card = document.createElement('div');
       card.className = 'log-tl-card';
 
-      var head = document.createElement('div');
-      head.className = 'log-tl-card-head';
-      var day = document.createElement('span');
-      day.className = 'log-tl-day';
-      day.textContent = formatArchiveDayShort(ev.date || (session && session.date) || '');
-      var kind = document.createElement('span');
-      kind.className = 'log-tl-kind';
-      kind.textContent = timelineEventKindLabel(ev);
-      head.appendChild(day);
-      head.appendChild(kind);
+      if (compact) {
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'log-tl-compact-trigger';
+        trigger.setAttribute('aria-expanded', 'false');
 
-      var title = document.createElement('h3');
-      title.className = 'log-tl-title';
-      title.textContent = ev.title || (session ? sessionDisplayTitle(session) : 'Entry');
+        var row = document.createElement('span');
+        row.className = 'log-tl-compact-row';
 
-      card.appendChild(head);
-      card.appendChild(title);
+        var title = document.createElement('span');
+        title.className = 'log-tl-title';
+        title.textContent = titleText;
 
-      if (pr) {
-        var value = document.createElement('div');
-        value.className = 'log-tl-value';
-        value.textContent = pr.valueDisplay || '—';
-        card.appendChild(value);
+        var day = document.createElement('span');
+        day.className = 'log-tl-day';
+        day.textContent = formatArchiveDayShort(dateStr);
+
+        row.appendChild(title);
+        row.appendChild(day);
+        trigger.appendChild(row);
+        card.appendChild(trigger);
+
+        var expand = document.createElement('div');
+        expand.className = 'log-tl-expand';
+        expand.hidden = true;
+
+        var head = document.createElement('div');
+        head.className = 'log-tl-card-head';
+        var kind = document.createElement('span');
+        kind.className = 'log-tl-kind';
+        kind.textContent = timelineEventKindLabel(ev);
+        head.appendChild(kind);
+        expand.appendChild(head);
+
+        appendTimelineEntryExtras(expand, ev, session, pr);
+        card.appendChild(expand);
+      } else {
+        var headFull = document.createElement('div');
+        headFull.className = 'log-tl-card-head';
+        var dayFull = document.createElement('span');
+        dayFull.className = 'log-tl-day';
+        dayFull.textContent = formatArchiveDayShort(dateStr);
+        var kindFull = document.createElement('span');
+        kindFull.className = 'log-tl-kind';
+        kindFull.textContent = timelineEventKindLabel(ev);
+        headFull.appendChild(dayFull);
+        headFull.appendChild(kindFull);
+
+        var titleFull = document.createElement('h3');
+        titleFull.className = 'log-tl-title';
+        titleFull.textContent = titleText;
+
+        card.appendChild(headFull);
+        card.appendChild(titleFull);
+        appendTimelineEntryExtras(card, ev, session, pr, li);
       }
-
-      var lines = document.createElement('div');
-      lines.className = 'log-tl-lines';
-      timelineDetailLines(ev).forEach(function (text) {
-        var line = document.createElement('div');
-        line.className = 'log-tl-line';
-        line.textContent = text;
-        lines.appendChild(line);
-      });
-      if (lines.childNodes.length) card.appendChild(lines);
-
-      var actions = document.createElement('div');
-      actions.className = 'log-tl-actions';
-
-      if (session) {
-        li.classList.add('log-tl-item--clickable');
-        li.setAttribute('data-session-open', session.id || '');
-        var openBtn = timelineActionBtn('Open');
-        openBtn.setAttribute('data-session-open', session.id || '');
-        var editBtn = timelineActionBtn('Edit');
-        editBtn.classList.add('tracking-session-edit-btn');
-        editBtn.setAttribute('data-session-edit-for', session.id || '');
-        var deleteBtn = timelineActionBtn('Delete', 'danger');
-        deleteBtn.classList.add('tracking-session-delete-btn');
-        deleteBtn.setAttribute('data-session-delete-for', session.id || '');
-        actions.appendChild(openBtn);
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
-      } else if (pr) {
-        li.classList.add('log-tl-item--clickable');
-        li.setAttribute('data-pr-open', pr.id || pr.clientId || '');
-        var updateBtn = timelineActionBtn('Update');
-        updateBtn.setAttribute('data-pr-open', pr.id || pr.clientId || '');
-        actions.appendChild(updateBtn);
-      } else if (ev.source === 'custom' && ev.editable) {
-        var editEvBtn = timelineActionBtn('Edit');
-        editEvBtn.setAttribute('data-tl-edit', ev.id || '');
-        var deleteEvBtn = timelineActionBtn('Delete', 'danger');
-        deleteEvBtn.setAttribute('data-tl-delete', ev.id || '');
-        actions.appendChild(editEvBtn);
-        actions.appendChild(deleteEvBtn);
-      }
-
-      if (actions.childNodes.length) card.appendChild(actions);
 
       li.appendChild(rail);
       li.appendChild(card);
@@ -2985,6 +3080,9 @@
     }
     if (!hasMatches) return;
     archiveViewRoot.appendChild(buildArchiveTimeline(events));
+    requestAnimationFrame(function () {
+      syncLogCardsTimelineRail(archiveViewRoot.querySelector('.log-tl-list--compact'));
+    });
   }
 
   function parseLiftValueDisplay(display) {
@@ -3605,6 +3703,18 @@
   }
 
   function handleWorkoutLogActionClick(e) {
+    var compactTrigger = e.target.closest && e.target.closest('.log-tl-compact-trigger');
+    if (compactTrigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      var compactItem = compactTrigger.closest('.log-tl-item--compact');
+      if (!compactItem) return;
+      var expandPanel = compactItem.querySelector('.log-tl-expand');
+      var isOpen = compactItem.classList.toggle('log-tl-item--expanded');
+      compactTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (expandPanel) expandPanel.hidden = !isOpen;
+      return;
+    }
     var storyBtn = e.target.closest && e.target.closest('.tracking-session-story-btn');
     if (storyBtn) {
       var sidStory = storyBtn.getAttribute('data-workout-story-for');
@@ -3707,6 +3817,12 @@
 
   if (archiveScroll) {
     archiveScroll.addEventListener('click', handleWorkoutLogActionClick);
+  }
+  if (archiveViewRoot && typeof ResizeObserver !== 'undefined') {
+    var logCardsRailObserver = new ResizeObserver(function () {
+      syncLogCardsTimelineRail(archiveViewRoot.querySelector('.log-tl-list--compact'));
+    });
+    logCardsRailObserver.observe(archiveViewRoot);
   }
   if (detailBodyEl) {
     detailBodyEl.addEventListener('click', handleWorkoutLogActionClick);

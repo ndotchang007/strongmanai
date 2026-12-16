@@ -8,17 +8,17 @@
   function buildFooterBarHtml() {
     return (
       '<nav class="footer-app-bar" aria-label="Footer">' +
-      '<a href="/legal#terms" class="footer-app-link">Terms</a>' +
+      '<a href="/legal#terms" class="footer-link">Terms</a>' +
       '<span class="footer-app-sep" aria-hidden="true">·</span>' +
-      '<a href="/legal#privacy" class="footer-app-link">Privacy</a>' +
+      '<a href="/legal#privacy" class="footer-link">Privacy</a>' +
       '<span class="footer-app-sep" aria-hidden="true">·</span>' +
-      '<button type="button" class="footer-app-link footer-link-button" data-email-kind="bug">Report</button>' +
+      '<button type="button" class="footer-link" data-email-kind="bug">Report</button>' +
       '<span class="footer-app-sep" aria-hidden="true">·</span>' +
-      '<button type="button" class="footer-app-link footer-link-button" data-footer-download="1">Download</button>' +
+      '<button type="button" class="footer-link" data-footer-download="1">Download</button>' +
       '<span class="footer-app-sep footer-app-sep--update" aria-hidden="true" hidden>·</span>' +
-      '<button type="button" class="footer-app-link footer-link-button" data-footer-update="1" hidden>Update</button>' +
-      '<span class="footer-app-sep footer-app-sep--logout" aria-hidden="true">·</span>' +
-      '<button type="button" class="footer-app-link footer-link-button" data-footer-logout="1">Log out</button>' +
+      '<button type="button" class="footer-link" data-footer-update="1" hidden>Update</button>' +
+      '<span class="footer-app-sep footer-app-sep--settings" aria-hidden="true">·</span>' +
+      '<button type="button" class="footer-link" data-footer-settings="1">Settings</button>' +
       '</nav>'
     );
   }
@@ -31,28 +31,30 @@
     }
   }
 
-  function handleFooterLogout() {
-    if (typeof window.strongmanLogout === 'function') {
-      window.strongmanLogout();
+  function handleFooterSettings(triggerEl) {
+    if (window.StrongmanSettings && typeof window.StrongmanSettings.open === 'function') {
+      window.StrongmanSettings.open(triggerEl || null);
       return;
     }
-    if (typeof window.setCurrentUser === 'function') {
-      window.setCurrentUser(null);
+    var settingsBtn = document.getElementById('sidebar-settings-trigger');
+    if (settingsBtn) {
+      settingsBtn.click();
+      return;
     }
     try {
-      window.location.replace('/login');
-    } catch (err) {
-      window.location.href = '/login';
+      window.location.assign('/you');
+    } catch (e) {
+      window.location.href = '/you';
     }
   }
 
   function syncFooterAuthState(footer) {
-    var logoutBtn = footer.querySelector('[data-footer-logout]');
-    var logoutSep = footer.querySelector('.footer-app-sep--logout');
+    var settingsBtn = footer.querySelector('[data-footer-settings]');
+    var settingsSep = footer.querySelector('.footer-app-sep--settings');
     var viewer = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-    var showLogout = !!viewer;
-    if (logoutBtn) logoutBtn.hidden = !showLogout;
-    if (logoutSep) logoutSep.hidden = !showLogout;
+    var showAccount = !!viewer;
+    if (settingsBtn) settingsBtn.hidden = !showAccount;
+    if (settingsSep) settingsSep.hidden = !showAccount;
     syncFooterUpdateState(footer);
   }
 
@@ -71,23 +73,29 @@
 
   function bindFooterActions(footer) {
     var downloadBtn = footer.querySelector('[data-footer-download]');
-    var logoutBtn = footer.querySelector('[data-footer-logout]');
+    var settingsBtn = footer.querySelector('[data-footer-settings]');
     if (downloadBtn && !downloadBtn.dataset.bound) {
       downloadBtn.dataset.bound = '1';
       downloadBtn.addEventListener('click', handleFooterDownload);
     }
-    if (logoutBtn && !logoutBtn.dataset.bound) {
-      logoutBtn.dataset.bound = '1';
-      logoutBtn.addEventListener('click', handleFooterLogout);
+    if (settingsBtn && !settingsBtn.dataset.bound) {
+      settingsBtn.dataset.bound = '1';
+      settingsBtn.addEventListener('click', function () {
+        handleFooterSettings(settingsBtn);
+      });
     }
     syncFooterAuthState(footer);
   }
 
   function minimizeAppFooter(footer) {
-    if (
-      footer.classList.contains('site-footer--scroll-gated') ||
-      footer.dataset.footerMinimized === '1'
-    ) {
+    if (footer.classList.contains('site-footer--scroll-gated')) {
+      bindFooterActions(footer);
+      return;
+    }
+    if (footer.dataset.footerMinimized === '1') {
+      if (!footer.querySelector('[data-footer-settings]')) {
+        footer.innerHTML = buildFooterBarHtml();
+      }
       bindFooterActions(footer);
       return;
     }

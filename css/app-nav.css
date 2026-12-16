@@ -7,10 +7,15 @@
     flex-shrink: 0;
     display: block;
 }
+.site-sidebar .sidebar-link .app-nav-icon
+{
+    width: 20px;
+    height: 20px;
+}
 .site-sidebar:hover .app-nav-icon
 {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
 }
 .app-nav-icon--filled
 {
@@ -55,32 +60,34 @@
     overflow: visible;
 }
 
-/* Instagram-style bottom tab bar — floating rounded pill on mobile */
+/* Mobile bottom tab bar — solid strip */
 .app-bottom-nav
 {
     display: none;
     position: fixed;
     z-index: 1100;
-    left: 0.85rem;
-    right: 0.85rem;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    width: auto;
-    height: 52px;
-    padding: 0;
-    border-radius: 20px;
-    background: rgba(22, 22, 22, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-mid, rgba(100, 100, 100, 0.52));
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.42);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(var(--app-bottom-nav-height, 80px) + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border-radius: 0;
+    background: var(--bg-page, #000);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    box-shadow: none;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 html[data-theme="light"] .app-bottom-nav
 {
-    background: rgba(248, 248, 248, 0.94);
-    border-color: rgba(0, 0, 0, 0.12);
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+    background: var(--bg-page, #f2f2f2);
+    border-top-color: var(--border-subtle, rgba(0, 0, 0, 0.1));
+    box-shadow: none;
 }
 .app-bottom-nav-link
 {
@@ -89,26 +96,30 @@ html[data-theme="light"] .app-bottom-nav
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.15rem;
-    min-height: 52px;
-    padding: 0.35rem 0.25rem 0.25rem;
+    gap: 0.2rem;
+    min-height: var(--app-bottom-nav-height, 80px);
+    margin: 0;
+    padding: 0.55rem 0.35rem 0.45rem;
     color: var(--text-muted, #a1a1aa);
     text-decoration: none;
+    border-radius: 0;
+    background: transparent;
     transition: color 0.15s ease;
     -webkit-tap-highlight-color: transparent;
 }
 .app-bottom-nav-link .app-nav-icon
 {
-    width: 24px;
-    height: 24px;
+    width: var(--app-bottom-nav-icon-size, 36px);
+    height: var(--app-bottom-nav-icon-size, 36px);
+}
+
+.app-bottom-nav .app-nav-icon [stroke]
+{
+    stroke-width: 2.5;
 }
 .app-bottom-nav-link .app-nav-label
 {
-    font-family: var(--font);
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1;
+    display: none;
 }
 .app-bottom-nav-link:hover,
 .app-bottom-nav-link:focus-visible
@@ -117,6 +128,37 @@ html[data-theme="light"] .app-bottom-nav
     outline: none;
 }
 .app-bottom-nav-link.app-nav-link-active
+{
+    color: var(--text-muted, #a1a1aa);
+    background: transparent;
+}
+.app-bottom-nav-link.app-nav-link-active .app-nav-icon
+{
+    color: var(--accent, #ff4d0d);
+}
+
+/* Center create — outline square +, same muted default as other tabs */
+.app-bottom-nav-start-workout
+{
+    appearance: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    color: var(--text-muted, #a1a1aa);
+}
+
+.app-bottom-nav-start-workout .app-nav-icon--filled
+{
+    display: none !important;
+}
+
+.app-bottom-nav-start-workout .app-nav-icon--outline
+{
+    display: block !important;
+}
+
+.app-bottom-nav-start-workout:hover,
+.app-bottom-nav-start-workout:focus-visible
 {
     color: var(--text-primary, #f4f4f5);
 }
@@ -137,12 +179,12 @@ html[data-theme="light"] .app-bottom-nav
     .main-wrap
     {
         margin-left: 0 !important;
-        padding-bottom: calc(52px + 1.65rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(var(--app-bottom-nav-height, 80px) + 0.85rem + env(safe-area-inset-bottom, 0px));
     }
 
     body .site-footer:not(.site-footer--app):not(.site-footer--scroll-gated)
     {
-        padding-bottom: calc(4rem + 1.65rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(4rem + 0.85rem + env(safe-area-inset-bottom, 0px));
     }
 }
 

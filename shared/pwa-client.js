@@ -7,7 +7,6 @@
     '/about',
     '/download',
     '/legal',
-    '/leaderboards',
     '/blog',
     '/surveys',
     '/versions',
@@ -51,7 +50,7 @@
 
   function isLandingPath(path) {
     path = normalizePath(path);
-    if (path === '/login' || path === '/signup' || path === '/verify-email') return false;
+    if (path === '/login' || path === '/signup' || path === '/verify-email' || path === '/forgot-password' || path === '/reset-password') return false;
     if (path === '/index.html' || path === '/login.html') return false;
     var i;
     for (i = 0; i < LANDING_PATHS.length; i++) {

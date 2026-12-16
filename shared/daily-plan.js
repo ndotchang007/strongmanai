@@ -502,7 +502,7 @@
         ? '<button type="button" class="dash-daily-btn dash-daily-btn--ghost" data-daily-dismiss>Later</button>'
         : '') +
       (!plan.splitConfigured
-        ? '<a class="dash-daily-btn dash-daily-btn--link" href="/customize">Set up split →</a>'
+        ? '<a class="dash-daily-btn dash-daily-btn--link" href="/you">Set up split →</a>'
         : '') +
       '</div></article>'
     );

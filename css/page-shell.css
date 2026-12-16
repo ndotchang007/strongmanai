@@ -1,3 +1,5 @@
+@import url('page-title-chrome.css');
+
 /* Consistent page margins — match dashboard padding across app pages */
 
 html
@@ -19,8 +21,7 @@ body:not(.coach-fullpage):not(.create-focus-mode) .main-wrap
 .timeline-main,
 .profile-shell,
 .learn-main,
-.info-main,
-.leaderboard-main
+.info-main
 {
     padding-top: clamp(1.25rem, 3vw, 2rem);
     padding-bottom: clamp(2rem, 4vw, 3rem);
@@ -28,28 +29,29 @@ body:not(.coach-fullpage):not(.create-focus-mode) .main-wrap
 }
 
 /* iOS notch / Dynamic Island — non-dashboard pages extend into the safe area */
-body[data-current-page]:not([data-current-page="home"]) .dashboard-main,
-body[data-current-page]:not([data-current-page="home"]) .create-main,
-body[data-current-page]:not([data-current-page="home"]) .customize-main,
-body[data-current-page]:not([data-current-page="home"]) .timeline-main,
-body[data-current-page]:not([data-current-page="home"]) .profile-shell,
-body[data-current-page]:not([data-current-page="home"]) .learn-main,
-body[data-current-page]:not([data-current-page="home"]) .info-main,
-body[data-current-page]:not([data-current-page="home"]) .leaderboard-main,
+body[data-current-page]:not([data-current-page="home"]) .dashboard-main:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .create-main:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .customize-main:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .timeline-main:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .profile-shell:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .learn-main:not(:has(> .app-page-title-chrome)),
+body[data-current-page]:not([data-current-page="home"]) .info-main:not(:has(> .app-page-title-chrome)),
 body[data-current-page]:not([data-current-page="home"]) .profile-mainContent
 {
     padding-top: max(clamp(1.25rem, 3vw, 2rem), calc(0.35rem + env(safe-area-inset-top, 0px)));
 }
 
-/* Log page — natural document scroll (no 100vh flex traps), stay within viewport width */
-html:has(body[data-current-page="log"])
+/* Log + Stats pages — natural document scroll (no 100vh flex traps), stay within viewport width */
+html:has(body[data-current-page="log"]),
+html:has(body[data-current-page="stats"])
 {
     scroll-snap-type: none;
     overflow-x: hidden;
     max-width: 100%;
 }
 
-body[data-current-page="log"]
+body[data-current-page="log"],
+body[data-current-page="stats"]
 {
     height: auto;
     min-height: 100vh;
@@ -61,7 +63,8 @@ body[data-current-page="log"]
 }
 
 /* create-main already mirrors dash-home padding — avoid double horizontal gutters */
-body[data-current-page="log"]:not(.coach-fullpage) .main-wrap
+body[data-current-page="log"]:not(.coach-fullpage) .main-wrap,
+body[data-current-page="stats"]:not(.coach-fullpage) .main-wrap
 {
     flex: 1 1 auto;
     width: 100%;
@@ -73,7 +76,8 @@ body[data-current-page="log"]:not(.coach-fullpage) .main-wrap
     overflow-y: visible;
 }
 
-body[data-current-page="log"] .create-main
+body[data-current-page="log"] .create-main,
+body[data-current-page="stats"] .create-main
 {
     flex: 1 1 auto;
     width: 100%;
@@ -103,7 +107,14 @@ body[data-current-page="log"] .split-tree-panel,
 body[data-current-page="log"] .split-week-compact,
 body[data-current-page="log"] .split-day-list,
 body[data-current-page="log"] .grid-container,
-body[data-current-page="log"] .tracking-stats-grid--charts
+body[data-current-page="log"] .tracking-stats-grid--charts,
+body[data-current-page="stats"] .tracking-tab-layout,
+body[data-current-page="stats"] .tracking-panels-wrap,
+body[data-current-page="stats"] .tracking-panel,
+body[data-current-page="stats"] .tracking-panel-fill,
+body[data-current-page="stats"] .tracking-panel-scroll,
+body[data-current-page="stats"] .grid-container,
+body[data-current-page="stats"] .tracking-stats-grid--charts
 {
     height: auto;
     max-height: none;
@@ -141,14 +152,19 @@ body[data-current-page="log"] .split-day-row
     max-width: 100%;
 }
 
-/* Hide scrollbars on app pages while keeping touch / wheel scroll */
-body[data-current-page]
+/* Hide scrollbars on app pages while keeping touch / wheel scroll.
+   The viewport (html) is the scroller, and nested panes can scroll too. */
+html:has(body[data-current-page]),
+body[data-current-page],
+body[data-current-page] *
 {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-body[data-current-page]::-webkit-scrollbar
+html:has(body[data-current-page])::-webkit-scrollbar,
+body[data-current-page]::-webkit-scrollbar,
+body[data-current-page] *::-webkit-scrollbar
 {
     display: none;
     width: 0;

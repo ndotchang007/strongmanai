@@ -35,6 +35,7 @@
     this.onChange = null;
     this.lastCompletedAt = null;
     this._datalistId = 'wt-exercise-datalist';
+    this._pickerSearchTimer = null;
     this._ensureDatalist();
     this._bindGlobal();
     this._loadOrCreate();
@@ -432,6 +433,10 @@
   Tracker.prototype.selectPickerVariant = function (variantId) {
     var state = this.session.pickerState;
     if (!state || !state.movement) return;
+    if (this._pickerSearchTimer) {
+      clearTimeout(this._pickerSearchTimer);
+      this._pickerSearchTimer = null;
+    }
     var ED = window.ExerciseDatabase;
     var name =
       ED && typeof ED.formatExerciseName === 'function'
@@ -915,15 +920,21 @@
     if (field === 'picker-query') {
       if (!this.session.pickerState) this.session.pickerState = { step: 'movement', movement: null, query: '' };
       this.session.pickerState.query = t.value || '';
-      this._persist();
-      this.render();
-      var q = this.root.querySelector('[data-wt-field="picker-query"]');
-      if (q) {
-        q.focus();
-        try {
-          q.setSelectionRange(q.value.length, q.value.length);
-        } catch (err) {}
-      }
+      // Debounce full re-render — rebuilding the picker on every keystroke freezes typing.
+      var self = this;
+      if (this._pickerSearchTimer) clearTimeout(this._pickerSearchTimer);
+      this._pickerSearchTimer = setTimeout(function () {
+        self._pickerSearchTimer = null;
+        self._persist();
+        self.render();
+        var q = self.root.querySelector('[data-wt-field="picker-query"]');
+        if (q) {
+          q.focus();
+          try {
+            q.setSelectionRange(q.value.length, q.value.length);
+          } catch (err) {}
+        }
+      }, 120);
       return;
     }
     if (field === 'set-weight' || field === 'set-reps' || field === 'set-notes') {

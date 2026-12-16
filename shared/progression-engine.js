@@ -234,10 +234,29 @@
     var repHi = opts.repHigh != null ? opts.repHigh : 10;
 
     if (!last || last.weight == null) {
-      var fallback =
-        window.WorkoutPredict && typeof window.WorkoutPredict.predictLoad === 'function'
-          ? window.WorkoutPredict.predictLoad(name, { units: metric ? 'metric' : 'imperial' })
-          : { weight: metric ? 40 : 95, reps: 8, sets: 3 };
+      // Use beginner defaults directly — never call WorkoutPredict.predictLoad here.
+      // predictLoad delegates to recommend(), which would recurse forever on new lifts.
+      var fallback = { weight: metric ? 40 : 95, reps: 8, sets: 3 };
+      if (
+        window.WorkoutPredict &&
+        typeof window.WorkoutPredict.beginnerDefaultFor === 'function'
+      ) {
+        var bd = window.WorkoutPredict.beginnerDefaultFor(name);
+        fallback.weight = bd.weight != null ? bd.weight : fallback.weight;
+        fallback.reps = bd.reps || fallback.reps;
+        fallback.sets = bd.sets || fallback.sets;
+        if (metric && fallback.weight != null) {
+          var calStep = 2.5;
+          fallback.weight =
+            window.WorkoutPredict.roundToGymWeight
+              ? window.WorkoutPredict.roundToGymWeight(
+                  fallback.weight / 2.20462,
+                  true,
+                  calStep
+                )
+              : Math.round(fallback.weight / 2.20462 / calStep) * calStep;
+        }
+      }
       reasons.push('No recent history — starting guess for calibration.');
       return {
         weight: fallback.weight,

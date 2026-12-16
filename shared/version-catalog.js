@@ -11,7 +11,7 @@
         'Full progressive-overload algorithm article on the blog — diagrams, formulas, decision trees, and end-to-end ProgressionEngine detail',
         'Dedicated /download page with official branding, safety copy, and honest web-first CTAs (no shady install overlays)',
         'Modernized Settings hub — theme tokens, card sections, switch-style toggles, smoother open motion, and a mobile bottom sheet',
-        'Expanded About page plus richer multi-column footers with About, Blog, Legal, Leaderboards, Instagram (@strongmanai), and contact',
+        'Expanded About page plus richer multi-column footers with About, Blog, Legal, Instagram (@strongmanai), and contact',
         'Landing phone mockup screenshot correctly fills the iPhone frame (aligned screen insets and framing)',
       ],
       minorFixes: [
@@ -68,7 +68,6 @@
         'Typography unified on DM Sans across the in-app experience',
       ],
       minorFixes: [
-        'Leaderboard exercise validation with suggestions when a movement is not in the database',
         'Public page header (Surveys, Versions) now renders correctly on mobile',
         'Profile avatar sync across sidebar and bottom navigation',
         'Rocky setup alerts when sports or schedule are missing',
@@ -77,7 +76,6 @@
         'New-user coaching nudge on Home when you have not logged a workout yet',
         'Footer links reorganized with version history and company sections',
         'Report issue shortcut in the public site header',
-        'Leaderboard weights display in your preferred units (lb or kg)',
       ],
     },
     {
@@ -86,12 +84,11 @@
       title: 'Version 0.1',
       date: '2025',
       summary:
-        'First public web release — coach chat, workout logging, leaderboards, and athlete profile customization.',
+        'First public web release — coach chat, workout logging, and athlete profile customization.',
       majorFeatures: [
         'Home dashboard with stats and Rocky coaching callouts',
         'Log workouts with sets, reps, and progressive overload hints',
         'Coach (Rocky) chat and workout generation',
-        'Rank leaderboards and public profile showcase',
         'Athlete customization — sports, practice nights, and session caps',
         'Onboarding flow for new accounts',
       ],
@@ -100,7 +97,6 @@
         'Workout log draft recovery in local storage',
       ],
       minorChanges: [
-        'Public leaderboards viewable without signing in',
         'Email verification for new sign-ups',
       ],
     },

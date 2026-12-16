@@ -316,7 +316,7 @@ body.coach-fullpage .coach-chat-toolbar
 
     body.coach-fullpage .coach-composer
     {
-        padding-bottom: calc(0.85rem + 52px + 1.65rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(0.85rem + var(--app-bottom-nav-height, 80px) + 1.65rem + env(safe-area-inset-bottom, 0px));
     }
 
     .coach-chat-toolbar
@@ -3524,7 +3524,7 @@ body.coach-chat-active .coach-mode-back:hover
     {
         display: flex;
         flex-direction: column;
-        min-height: calc(100dvh - 52px - env(safe-area-inset-bottom, 0px));
+        min-height: calc(100dvh - var(--app-bottom-nav-height, 80px) - env(safe-area-inset-bottom, 0px));
     }
 
     body.coach-fullpage .coach-thread,

@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="/css/settings-buddy.css">
     <link rel="stylesheet" href="/css/info.css">
     <link rel="stylesheet" href="/css/learn.css">
-    <link rel="stylesheet" href="/css/server-wake.css">
 </head>
 <body class="info-page learn-page" data-current-page="info">
     <aside class="site-sidebar" id="site-sidebar" aria-label="Main navigation">
@@ -30,15 +29,6 @@
         </div>
         <nav class="sidebar-nav" aria-label="App sections"></nav>
         <div class="sidebar-bottom">
-            <div class="sidebar-profile-wrap">
-                <button type="button" class="sidebar-profile sidebar-profile-trigger" id="sidebar-profile-trigger" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true" aria-controls="sidebar-profile-menu">
-                    <span class="sidebar-profile-avatar" aria-hidden="true"></span>
-                    <span class="sidebar-label">Profile</span>
-                </button>
-                <div class="sidebar-profile-menu" id="sidebar-profile-menu" role="menu" aria-hidden="true" hidden>
-                    <a href="/profile" class="sidebar-profile-menu-item" role="menuitem">View profile</a>
-                </div>
-            </div>
             <button type="button" class="sidebar-link sidebar-link-more sidebar-settings-trigger" id="sidebar-settings-trigger" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-settings-dialog">
                 <span class="sidebar-label">Settings</span>
             </button>
@@ -46,11 +36,16 @@
     </aside>
     <div class="main-wrap">
         <main class="info-main">
-            <header class="info-hero">
-                <p class="info-eyebrow">Beginner guide</p>
-                <h1 class="info-title">New to working out?</h1>
-                <p class="info-lead">Start simple. Learn the basics, use machines and cables first, and let Rocky coach you from zero — no gym experience required.</p>
-            </header>
+            <div class="app-page-title-chrome" data-app-page-title-chrome>
+                <div class="app-page-title-chrome__backdrop" aria-hidden="true"></div>
+                <div class="app-page-title-chrome__inner">
+                    <header class="info-hero app-page-title-chrome__heading">
+                        <p class="info-eyebrow">Beginner guide</p>
+                        <h1 class="info-title" data-app-page-title>New to working out?</h1>
+                        <p class="info-lead">Start simple. Learn the basics, use machines and cables first, and let Rocky coach you from zero — no gym experience required.</p>
+                    </header>
+                </div>
+            </div>
 
             <section class="info-section" aria-labelledby="learn-start-heading">
                 <h2 class="info-section-title" id="learn-start-heading">Your first week</h2>
@@ -59,14 +54,14 @@
                         <span class="info-step-num">1</span>
                         <div class="info-step-body">
                             <strong>Set experience to Beginner</strong>
-                            <span>In <a href="/customize">User settings</a>, keep Experience on Beginner. Rocky will recommend machine and cable moves — chest press, lat pulldown, leg press — not advanced free-weight lifts.</span>
+                            <span>Under <a href="/you">You</a>, keep Experience on Beginner. Rocky will recommend machine and cable moves — chest press, lat pulldown, leg press — not advanced free-weight lifts.</span>
                         </div>
                     </div>
                     <div class="info-step">
                         <span class="info-step-num">2</span>
                         <div class="info-step-body">
-                            <strong>Ask Rocky for a simple session</strong>
-                            <span>Open <a href="/coach">Coach</a> and say something like “I’m new — give me a 40-minute full-body workout with machines.” Apply it to your logbook when you’re ready.</span>
+                            <strong>Build a simple session</strong>
+                            <span>From <a href="/log">Log</a> or Home, start a workout with machines — chest press, lat pulldown, leg press — and keep the first sessions short.</span>
                         </div>
                     </div>
                     <div class="info-step">
@@ -79,13 +74,13 @@
                     <div class="info-step">
                         <span class="info-step-num">4</span>
                         <div class="info-step-body">
-                            <strong>Finish and read the summary</strong>
-                            <span>When you’re done, Finish saves the session. Stay for Rocky’s recovery tips and your volume charts — that’s how the coach gets smarter about you.</span>
+                            <strong>Finish and check your stats</strong>
+                            <span>When you’re done, Finish saves the session. Open <a href="/stats">Stats</a> to see volume and peak load trends as you train.</span>
                         </div>
                     </div>
                 </div>
                 <div class="info-links">
-                    <a href="/coach" class="info-link-btn">Chat with Rocky</a>
+                    <a href="/stats" class="info-link-btn">View stats</a>
                     <a href="/home" class="info-link-btn info-link-btn--ghost">Start from Home</a>
                     <a href="/info" class="info-link-btn info-link-btn--ghost">Full app guide</a>
                 </div>
@@ -142,7 +137,7 @@
                 </ul>
                 <div class="info-links">
                     <a href="/log" class="info-link-btn">Open Log</a>
-                    <a href="/customize" class="info-link-btn info-link-btn--ghost">User settings</a>
+                    <a href="/you" class="info-link-btn info-link-btn--ghost">You</a>
                 </div>
             </section>
 
@@ -181,15 +176,7 @@
                 <button type="button" class="home-settings-close" id="home-settings-close" aria-label="Close settings">×</button>
             </header>
             <div class="home-settings-body">
-                <p class="settings-hub-intro">Theme, notifications, and app preferences. Account and training details live in User settings.</p>
-                <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-appearance-heading">
-                    <h3 class="home-settings-section-title" id="settings-appearance-heading">Appearance</h3>
-                    <div class="home-settings-theme-row settings-theme-pills" role="group" aria-label="Color theme">
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="dark" class="home-settings-radio"> Ember</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="light" class="home-settings-radio"> Daylight</label>
-                        <label class="settings-theme-pill"><input type="radio" name="home-theme" value="system" class="home-settings-radio"> System</label>
-                    </div>
-                </section>
+                <p class="settings-hub-intro">Notifications and app preferences. Account and training details live under You.</p>
                 <section class="home-settings-section settings-buddy-card" aria-labelledby="settings-units-heading">
                     <h3 class="home-settings-section-title" id="settings-units-heading">Units</h3>
                     <select id="settings-units-select" class="home-settings-select settings-buddy-select">
@@ -233,10 +220,8 @@
 
     <script src="/shared/api.js"></script>
     <script src="/shared/notification-bell.js"></script>
-    <script src="/shared/server-wake.js"></script>
     <script src="/shared/user-avatar.js"></script>
     <script src="/shared/app-nav.js"></script>
-    <script src="/shared/sidebar-profile-menu.js"></script>
     <script src="/shared/auth-guard.js"></script>
     <script src="/shared/push-client.js"></script>
     <script src="/shared/settings-popup.js"></script>

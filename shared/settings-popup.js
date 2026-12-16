@@ -1,9 +1,7 @@
 (function () {
-  var THEME_KEY = 'strongman-home-theme';
   var UNITS_KEY = 'strongman-home-units';
   var NOTIFY_EMAIL_KEY = 'strongman-home-notify-email';
   var NOTIFY_PUSH_KEY = 'strongman-home-notify-push';
-  var PRIVACY_PUBLIC_KEY = 'strongman-home-profile-public';
   var PRIVACY_ACTIVITY_KEY = 'strongman-home-show-activity';
   var REMINDER_SCHEDULE_KEY = 'strongman-reminder-schedule';
   var REMINDER_LAST_FIRE_KEY = 'strongman-reminder-last-fire';
@@ -12,53 +10,6 @@
   var EXPERIMENTAL_KEY = 'strongman-experimental-mode';
   var LOG_STYLE_KEY = 'strongman-preferred-log-style';
   var LOG_STYLE_VALUES = ['coach', 'quick', 'guided', 'table'];
-
-  function getStoredTheme() {
-    if (window.StrongmanTheme && typeof window.StrongmanTheme.getStoredTheme === 'function') {
-      return window.StrongmanTheme.getStoredTheme();
-    }
-    var v = localStorage.getItem(THEME_KEY);
-    if (v === 'auto') return 'system';
-    if (v === 'dark' || v === 'light' || v === 'system') return v;
-    if (v === 'voltage' || v === 'forge' || v === 'aurora' || v === 'signal') return v;
-    if (v === 'tidepool' || v === 'noir-lilac' || v === 'citrus') return 'aurora';
-    if (v === 'marble') return 'light';
-    return 'signal';
-  }
-
-  function getEffectiveTheme() {
-    if (window.StrongmanTheme && typeof window.StrongmanTheme.getEffectiveTheme === 'function') {
-      return window.StrongmanTheme.getEffectiveTheme();
-    }
-    var stored = getStoredTheme();
-    if (stored === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'signal' : 'light';
-    }
-    return stored;
-  }
-
-  function applyDocumentTheme() {
-    if (window.StrongmanTheme && typeof window.StrongmanTheme.applyDocumentTheme === 'function') {
-      window.StrongmanTheme.applyDocumentTheme();
-      return;
-    }
-    document.documentElement.setAttribute('data-theme', getEffectiveTheme());
-  }
-
-  if (!window.StrongmanTheme) {
-    applyDocumentTheme();
-
-    var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-    if (mqDark.addEventListener) {
-      mqDark.addEventListener('change', function () {
-        if (getStoredTheme() === 'system') applyDocumentTheme();
-      });
-    } else if (mqDark.addListener) {
-      mqDark.addListener(function () {
-        if (getStoredTheme() === 'system') applyDocumentTheme();
-      });
-    }
-  }
 
   function isExperimentalEnabled() {
     return localStorage.getItem(EXPERIMENTAL_KEY) === '1';
@@ -189,85 +140,6 @@
   var settingsBackdrop = document.getElementById('home-settings-backdrop');
   var settingsDialog = document.getElementById('home-settings-dialog');
   var settingsClose = document.getElementById('home-settings-close');
-  var themeRadios = document.querySelectorAll('input[name="home-theme"]');
-
-  function bindThemeRadios() {
-    themeRadios = document.querySelectorAll('input[name="home-theme"]');
-    themeRadios.forEach(function (radio) {
-      if (radio.dataset.themeBound === '1') return;
-      radio.dataset.themeBound = '1';
-      radio.addEventListener('change', function () {
-        if (!this.checked) return;
-        if (window.StrongmanTheme && typeof window.StrongmanTheme.setThemePreference === 'function') {
-          window.StrongmanTheme.setThemePreference(this.value);
-        } else {
-          try {
-            localStorage.setItem(THEME_KEY, this.value);
-          } catch (e) {}
-          applyDocumentTheme();
-        }
-      });
-    });
-  }
-
-  function mountThemePicker() {
-    var catalog =
-      window.StrongmanTheme && window.StrongmanTheme.THEME_CATALOG
-        ? window.StrongmanTheme.THEME_CATALOG
-        : null;
-    var rows = document.querySelectorAll('.home-settings-theme-row');
-    if (!catalog || !rows.length) {
-      bindThemeRadios();
-      return;
-    }
-    var selected = getStoredTheme();
-    rows.forEach(function (row) {
-      row.classList.add('settings-theme-grid');
-      row.setAttribute('role', 'radiogroup');
-      row.setAttribute('aria-label', 'Color theme');
-      row.innerHTML = '';
-      catalog.forEach(function (theme) {
-        var label = document.createElement('label');
-        label.className = 'settings-theme-card';
-        label.title = theme.blurb || theme.nickname;
-
-        var input = document.createElement('input');
-        input.type = 'radio';
-        input.name = 'home-theme';
-        input.value = theme.id;
-        input.className = 'home-settings-radio';
-        input.checked = theme.id === selected;
-
-        var swatches = document.createElement('div');
-        swatches.className = 'settings-theme-card-swatches';
-        swatches.setAttribute('aria-hidden', 'true');
-        (theme.swatches || []).forEach(function (color) {
-          var chip = document.createElement('span');
-          chip.className = 'settings-theme-card-swatch';
-          chip.style.background = color;
-          swatches.appendChild(chip);
-        });
-
-        var name = document.createElement('span');
-        name.className = 'settings-theme-card-name';
-        name.textContent = theme.nickname;
-
-        var blurb = document.createElement('span');
-        blurb.className = 'settings-theme-card-blurb';
-        blurb.textContent = theme.blurb || '';
-
-        label.appendChild(input);
-        label.appendChild(swatches);
-        label.appendChild(name);
-        label.appendChild(blurb);
-        row.appendChild(label);
-      });
-    });
-    bindThemeRadios();
-  }
-
-  mountThemePicker();
-
   var unitsSelect = document.getElementById('settings-units-select');
   var weightIncrementSelect = document.getElementById('settings-weight-increment');
 
@@ -407,7 +279,6 @@
   var notifyEmail = document.getElementById('settings-notify-email');
   var notifyPush = document.getElementById('settings-notify-push');
   var notifyBrowserStatus = document.getElementById('settings-notify-browser-status');
-  var profilePublic = document.getElementById('settings-profile-public');
   var showActivity = document.getElementById('settings-show-activity');
   var reminderEnabledEl = document.getElementById('settings-reminder-enabled');
   var reminderFields = document.getElementById('settings-reminder-fields');
@@ -516,13 +387,6 @@
     updateReminderScheduleVisibility();
   }
 
-  function setThemeRadioFromStorage() {
-    var t = getStoredTheme();
-    themeRadios.forEach(function (r) {
-      r.checked = r.value === t;
-    });
-  }
-
   function loadOtherPrefs() {
     if (unitsSelect) {
       var u = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
@@ -541,7 +405,6 @@
     syncNotifyPushFromUser();
     syncReminderScheduleFromUser();
     syncWeightIncrementFromUser();
-    if (profilePublic) profilePublic.checked = localStorage.getItem(PRIVACY_PUBLIC_KEY) !== '0';
     if (showActivity) showActivity.checked = localStorage.getItem(PRIVACY_ACTIVITY_KEY) !== '0';
     reconcileBrowserNotificationsUI();
     loadReminderScheduleIntoForm();
@@ -659,7 +522,6 @@
       });
   }
 
-  setThemeRadioFromStorage();
   loadOtherPrefs();
 
   function openSettings(triggerEl) {
@@ -668,7 +530,6 @@
       triggerEl ||
       settingsTrigger ||
       (settingsTriggers.length ? settingsTriggers[0] : null);
-    setThemeRadioFromStorage();
     loadOtherPrefs();
     var delStatus = document.getElementById('settings-account-delete-status');
     if (delStatus) delStatus.textContent = '';
@@ -921,7 +782,6 @@
     });
   }
 
-  bindCheckbox(profilePublic, PRIVACY_PUBLIC_KEY);
   bindCheckbox(showActivity, PRIVACY_ACTIVITY_KEY);
 
   if (notifyEmail) {
@@ -1019,7 +879,6 @@
       .catch(function () {});
   }
 
-  bindCheckbox(profilePublic, PRIVACY_PUBLIC_KEY);
   bindCheckbox(showActivity, PRIVACY_ACTIVITY_KEY);
 
   if (reminderEnabledEl) {
@@ -1158,7 +1017,7 @@
       var intro = document.createElement('p');
       intro.className = 'settings-hub-intro';
       intro.textContent =
-        'Theme, log view, and app preferences. Equipment, schedule, and goals live in User settings under You.';
+        'Log view and app preferences. Account, schedule, and goals live under You.';
       body.insertBefore(intro, body.firstChild);
     }
 
@@ -1188,16 +1047,6 @@
 
     var injectedAccount = document.querySelector('.settings-account-section');
     if (injectedAccount) injectedAccount.remove();
-
-    var themeRow = body.querySelector('.home-settings-theme-row');
-    if (themeRow && !themeRow.querySelector('.settings-theme-card')) {
-      themeRow.classList.add('settings-theme-pills');
-      themeRow.querySelectorAll('.home-settings-radio-label').forEach(function (lbl) {
-        lbl.classList.add('settings-theme-pill');
-      });
-    } else if (themeRow) {
-      themeRow.classList.remove('settings-theme-pills');
-    }
 
     var unitsSection = document.getElementById('settings-units-heading');
     if (unitsSection) {
@@ -1363,6 +1212,11 @@
     var lede = body.querySelector('.settings-buddy-lede');
     if (lede) lede.remove();
   })();
+
+  window.StrongmanSettings = {
+    open: openSettings,
+    close: closeSettings,
+  };
 
   window.strongmanNotifyPrefs = {
     emailRemindersEnabled: function () {
