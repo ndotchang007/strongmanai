@@ -26,7 +26,7 @@
 
   function isPublicPath(p) {
     if (p === '' || p === '/') return true;
-    var exact = ['/about', '/download', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password', '/legal', '/surveys', '/maintenance', '/maintenance.html'];
+    var exact = ['/about', '/download', '/login', '/signup', '/verify-email', '/forgot-password', '/reset-password', '/legal', '/surveys'];
     for (var i = 0; i < exact.length; i++) {
       if (p === exact[i]) return true;
     }

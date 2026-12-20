@@ -30,7 +30,6 @@
     '/download': 'download.html',
     '/legal': 'legal.html',
     '/surveys': 'surveys.html',
-    '/maintenance': 'maintenance.html',
   };
 
   function normalizePath(path) {

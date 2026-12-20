@@ -35,7 +35,6 @@
 /about      /about.html       200
 /download   /download.html    200
 /legal      /legal.html       200
-/maintenance /maintenance.html 200
 /surveys    /surveys.html     200
 /survey/*   /survey.html      200
 /*          /404.html         404

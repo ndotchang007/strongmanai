@@ -7,6 +7,7 @@
   var USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
   var QUESTIONNAIRE_STEPS = 8;
   var REFINE_MODE = /(?:^|[?&])refine=1(?:&|$)/.test(window.location.search || '');
+  var PREVIEW_MODE = /(?:^|[?&])preview=1(?:&|$)/.test(window.location.search || '');
   var REFINE_RETURN_PATH = '/you';
   var REFINE_SLIDE_KEYS = [
     'small-goals',
@@ -128,7 +129,7 @@
 
   var currentUser =
     typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-  if (!currentUser || !currentUser.id) {
+  if (!PREVIEW_MODE && (!currentUser || !currentUser.id)) {
     try {
       window.location.replace(LOGIN_PATH);
     } catch (e) {
@@ -138,6 +139,7 @@
   }
 
   if (
+    !PREVIEW_MODE &&
     !REFINE_MODE &&
     typeof window.needsProfileInit === 'function' &&
     !window.needsProfileInit(currentUser)

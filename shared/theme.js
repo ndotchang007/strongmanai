@@ -42,32 +42,4 @@
   window.getStoredTheme = getStoredTheme;
   window.getEffectiveTheme = getEffectiveTheme;
   window.applyDocumentTheme = applyDocumentTheme;
-
-  (function maintenanceGate() {
-    try {
-      if (window.location.protocol === 'file:') return;
-      var path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
-      if (path === '/maintenance' || path === '/maintenance.html') return;
-    } catch (e) {
-      return;
-    }
-    var host = '';
-    try {
-      host = (window.location.hostname || '').toLowerCase();
-    } catch (e) {}
-    var base =
-      host === 'localhost' || host === '127.0.0.1'
-        ? 'http://127.0.0.1:8080/api/v1'
-        : 'https://strongmanai-api.onrender.com/api/v1';
-    fetch(base + '/status', { credentials: 'omit' })
-      .then(function (r) {
-        return r.json();
-      })
-      .then(function (data) {
-        if (data && data.maintenance) {
-          window.location.replace('/maintenance');
-        }
-      })
-      .catch(function () {});
-  })();
 })();

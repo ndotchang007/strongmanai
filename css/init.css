@@ -17,6 +17,15 @@
   overflow: hidden;
 }
 
+.init-ambient-grid {
+  position: absolute;
+  inset: -20%;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.055) 1px, transparent 1.45px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 15%, transparent 70%);
+  opacity: 0.85;
+}
+
 .init-ambient-orb {
   position: absolute;
   border-radius: 50%;
@@ -41,6 +50,10 @@
 }
 
 /* Top bar */
+html.is-embed .init-top {
+  display: none;
+}
+
 .init-top {
   position: relative;
   z-index: 2;
@@ -447,8 +460,60 @@
 }
 
 .init-card--hero {
+  position: relative;
   text-align: center;
   padding: clamp(1.75rem, 5vw, 2.25rem) clamp(1.35rem, 4vw, 1.75rem);
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  background:
+    radial-gradient(100% 80% at 50% 100%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 58%),
+    linear-gradient(165deg, rgba(36, 36, 36, 0.95) 0%, rgba(14, 14, 14, 0.98) 100%);
+  box-shadow:
+    var(--shadow-card),
+    0 24px 48px -28px color-mix(in srgb, var(--accent) 35%, transparent);
+  overflow: hidden;
+}
+
+.init-card--hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 40%, rgba(255, 255, 255, 0.04) 50%, transparent 60%);
+  pointer-events: none;
+}
+
+.init-hero-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 1rem;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(80% 70% at 50% 100%, color-mix(in srgb, var(--accent) 45%, transparent), transparent),
+    linear-gradient(180deg, #1a1a1a, #0a0a0a);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.init-hero-badge-num {
+  font-family: var(--font);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.init-hero-badge-unit {
+  margin-top: 0.15rem;
+  font-family: var(--font);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .init-card--thanks {
