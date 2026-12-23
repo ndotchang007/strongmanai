@@ -188,7 +188,7 @@
     }
   }
 
-  /** Internal path only — avoids open redirects. */
+  /** Path inside the app only — avoids open redirects. */
   function readSafeNextPath() {
     try {
       var q = new URLSearchParams(window.location.search);
@@ -241,10 +241,7 @@
 
   if (typeof window.isLoggedIn === 'function' && window.isLoggedIn()) {
     var u = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-    window.location.href =
-      typeof window.resolvePostAuthPath === 'function'
-        ? window.resolvePostAuthPath(u, readSafeNextPath())
-        : readSafeNextPath() || '/home';
+    window.location.href = window.resolvePostAuthPath(u, readSafeNextPath());
   }
 
   if (loginForm) {
@@ -271,10 +268,7 @@
           return res.json().then(function (data) {
             if (res.ok) {
               window.setCurrentUser(data);
-              window.location.href =
-                typeof window.resolvePostAuthPath === 'function'
-                  ? window.resolvePostAuthPath(data, readSafeNextPath())
-                  : readSafeNextPath() || '/home';
+              window.location.href = window.resolvePostAuthPath(data, readSafeNextPath());
             } else {
               if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
                 showLoginError(data.error || 'Please verify your email before signing in.');

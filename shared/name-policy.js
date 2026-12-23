@@ -1,5 +1,5 @@
 (function () {
-  var REPORT_PATH = '/surveys';
+  var REPORT_PATH = window.SITES.blog + '/#surveys';
 
   var BLOCKED_CATEGORIES = [
     {
