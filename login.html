@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-marketing="1">
+<head>
+    <meta charset="UTF-8">
+    <script src="/shared/sites.js" data-site="www"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ff5a1f">
+    <title>Sign in – Strongman AI</title>
+    <link rel="icon" type="image/png" href="/assets/app-icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/app-icon-180.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="/shared/theme.js"></script>
+    <script>
+      if (new URLSearchParams(location.search).has('embed')) {
+        document.documentElement.classList.add('is-embed');
+      }
+    </script>
+    <link rel="stylesheet" href="/css/marketing-nav.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/cookie-consent.css">
+</head>
+<body class="auth-page" data-auth-panel="login">
+    <header class="mkt-nav" id="mkt-nav">
+      <div class="mkt-nav-inner">
+        <a class="mkt-brand" href="/">
+          <img class="mkt-brand-logo" src="/assets/logo.png" alt="" width="22" height="22" decoding="async">
+          Strongman AI
+        </a>
+        <div class="mkt-nav-right">
+          <a href="https://blog.strongmanai.com/">Blog</a>
+          <a href="/login">Login</a>
+          <a href="/#pricing">Pricing</a>
+          <a class="mkt-btn" href="/signup">Start free</a>
+        </div>
+        <button type="button" class="mkt-burger" id="mkt-burger" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <div class="mkt-panel" id="mkt-panel">
+      <a href="https://blog.strongmanai.com/">Blog</a>
+      <a href="/login">Login</a>
+      <a href="/#pricing">Pricing</a>
+      <a class="mkt-btn" href="/signup">Start free</a>
+    </div>
+
+    <main class="auth-center">
+        <div class="auth-stage">
+            <section class="auth-panel is-active" id="auth-panel-login" role="tabpanel" aria-labelledby="auth-switch-signup" aria-hidden="false">
+                <header class="auth-header">
+                    <h1 class="auth-panel-title">Welcome back</h1>
+                    <p class="auth-panel-desc">Sign in to continue.</p>
+                </header>
+
+                <form class="auth-form login-form" id="login-form" autocomplete="on">
+                    <div class="login-input-group">
+                        <input type="email" id="credential" class="login-input" required placeholder=" " autocomplete="email">
+                        <label for="credential" class="login-label" id="credential-label">
+                            Email <span class="auth-req" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <div class="login-input-group">
+                        <input type="password" id="login-password" class="login-input" required placeholder=" " autocomplete="current-password">
+                        <label for="login-password" class="login-label">
+                            Password <span class="auth-req" aria-hidden="true">*</span>
+                        </label>
+                    </div>
+                    <div class="login-auth-links">
+                        <a class="login-toggle-btn login-forgot-link" href="/forgot-password">Forgot password?</a>
+                    </div>
+                    <p class="login-error" id="login-error" role="alert" hidden></p>
+                    <button class="login-btn login-btn--cta" id="login-submit" type="submit" disabled>
+                        <span class="login-btn-label">Sign in</span>
+                        <span class="login-btn-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" class="login-btn login-btn--cta login-btn--secondary-cta" id="auth-switch-signup">
+                        <span class="login-btn-label">Create account</span>
+                        <span class="login-btn-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <a class="auth-privacy" href="/legal#privacy">See our privacy policies and how your data is managed</a>
+                </form>
+            </section>
+
+            <section class="auth-panel" id="auth-panel-signup" role="tabpanel" aria-labelledby="auth-switch-login" aria-hidden="true">
+                <header class="auth-header">
+                    <h1 class="auth-panel-title">Create account</h1>
+                    <p class="auth-panel-desc">Join Strongman AI and start training.</p>
+                </header>
+
+                <form class="auth-form signup-form" id="signup-form" autocomplete="on" novalidate>
+                    <div class="login-input-group" data-signup-field>
+                        <input type="text" id="signup-username" class="login-input" required placeholder=" " autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+">
+                        <label for="signup-username" class="login-label" id="signup-username-label">Username</label>
+                    </div>
+                    <div class="login-input-group" data-signup-field>
+                        <input type="email" id="signup-email" class="login-input" required placeholder=" " autocomplete="email">
+                        <label for="signup-email" class="login-label" id="signup-email-label">Email</label>
+                    </div>
+                    <div class="login-input-group" data-signup-field>
+                        <input type="password" id="signup-password" class="login-input" required placeholder=" " autocomplete="new-password" minlength="8" maxlength="128">
+                        <label for="signup-password" class="login-label" id="signup-password-label">Password</label>
+                    </div>
+                    <div class="login-input-group" data-signup-field>
+                        <input type="password" id="signup-confirm" class="login-input" required placeholder=" " autocomplete="new-password">
+                        <label for="signup-confirm" class="login-label" id="signup-confirm-label">Confirm password</label>
+                    </div>
+                    <p class="login-error" id="signup-error" role="alert" hidden></p>
+                    <button class="login-btn login-btn--cta login-btn--signup" id="signup-submit" type="submit">
+                        <span class="login-btn-label">Create account</span>
+                        <span class="login-btn-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <p class="auth-switch auth-switch--inline">
+                        Already have an account?
+                        <button type="button" class="auth-switch-btn" id="auth-switch-login">Sign in</button>
+                    </p>
+                    <a class="auth-privacy" href="/legal#privacy">See our privacy policies and how your data is managed</a>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="/shared/name-policy.js"></script>
+    <script src="/shared/api.js"></script>
+    <script src="/js/login.js"></script>
+    <script src="/shared/marketing-nav.js"></script>
+    <script src="/shared/cookie-consent.js"></script>
+</body>
+</html>
