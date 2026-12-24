@@ -1,52 +1,26 @@
+/**
+ * API client and session. Identical in the landing, blog and app repos (needs sites.js first).
+ *
+ * People sign in on www and use the app on app.strongmanai.com. Page scripts never see the
+ * login token: the API keeps it in an HttpOnly cookie shared by the subdomains, and every
+ * request sends it with credentials: 'include'. The API also sets a readable marker cookie
+ * holding only the signed-in user's id. Alongside it, the sites share the profile (name,
+ * settings; never the token) in a script cookie, and the app keeps a copy in localStorage.
+ * Someone counts as signed in only while the marker is there and matches the profile.
+ */
 (function () {
-  var PRODUCTION_API_BASE = 'https://api.strongmanai.com/api/v1';
-  var LOCAL_API_BASE = 'http://127.0.0.1:8080/api/v1';
-
-  function trimSlash(s) {
-    return String(s || '').replace(/\/+$/, '');
-  }
-
-  function isLocalDev() {
-    try {
-      if (window.location.protocol === 'file:') return true;
-      var host = (window.location.hostname || '').toLowerCase();
-      return host === 'localhost' || host === '127.0.0.1';
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function resolveApiBase() {
-    // 1) Optional override: localStorage.strongman_api_base
-    try {
-      var ls = localStorage.getItem('strongman_api_base');
-      if (ls && ls.trim()) return trimSlash(ls.trim());
-    } catch (e) {}
-    // 2) Localhost / file:// → always local API (ignore production meta tags)
-    if (isLocalDev()) return LOCAL_API_BASE;
-    // 3) Page meta (static hosting / private builds)
-    try {
-      var meta = document.querySelector('meta[name="strongman-api-base"]');
-      if (meta) {
-        var c = (meta.getAttribute('content') || '').trim();
-        if (c) return trimSlash(c);
-      }
-    } catch (e) {}
-    // 4) Default production API
-    return PRODUCTION_API_BASE;
-  }
-
-  var API_BASE = resolveApiBase();
+  var API_BASE = 'https://api.strongmanai.com/api/v1';
   var USER_KEY = 'strongmanai_user';
-  var SESSION_COOKIE = 'strongmanai_session';
+  var SESSION_COOKIE = 'strongmanai_shared_session';
+  /** Set and cleared by the API; holds only the user id. */
+  var SIGNED_IN_COOKIE = 'strongmanai_signed_in';
   var SESSION_MAX_AGE_SEC = 60 * 24 * 60 * 60;
+  var IS_APP = window.SITES.current === 'app';
 
   function readSessionCookie() {
     try {
-      var pattern = new RegExp('(?:^|; )' + SESSION_COOKIE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)');
-      var match = document.cookie.match(pattern);
-      if (!match) return null;
-      return JSON.parse(decodeURIComponent(match[1]));
+      var user = JSON.parse(window.SITES.readCookie(SESSION_COOKIE));
+      return user && user.id ? user : null;
     } catch (e) {
       return null;
     }
@@ -54,58 +28,110 @@
 
   function writeSessionCookie(user) {
     if (!user || user.id == null) return;
-    try {
-      var payload = encodeURIComponent(
-        JSON.stringify({
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          token: user.token,
-          emailVerified: user.emailVerified,
-          notifyEmail: user.notifyEmail,
-          notifyPush: user.notifyPush,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          profileInitialized: user.profileInitialized,
-          lastSeenVersion: user.lastSeenVersion,
-          dateOfBirth: user.dateOfBirth
-        })
-      );
-      var secure = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie =
-        SESSION_COOKIE +
-        '=' +
-        payload +
-        '; Max-Age=' +
-        SESSION_MAX_AGE_SEC +
-        '; Path=/; SameSite=Lax' +
-        secure;
-    } catch (e) {}
+    window.SITES.writeCookie(
+      SESSION_COOKIE,
+      JSON.stringify({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        notifyEmail: user.notifyEmail,
+        notifyPush: user.notifyPush,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileInitialized: user.profileInitialized,
+        lastSeenVersion: user.lastSeenVersion,
+        dateOfBirth: user.dateOfBirth,
+        weight: user.weight,
+        measurement: user.measurement
+      }),
+      SESSION_MAX_AGE_SEC
+    );
   }
 
   function clearSessionCookie() {
+    window.SITES.writeCookie(SESSION_COOKIE, '', 0);
+  }
+
+  function readStoredUser() {
     try {
-      var secure = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = SESSION_COOKIE + '=; Max-Age=0; Path=/; SameSite=Lax' + secure;
-    } catch (e) {}
+      var user = JSON.parse(localStorage.getItem(USER_KEY));
+      return user && user.id ? user : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function signedInId() {
+    var id = window.SITES.readCookie(SIGNED_IN_COOKIE);
+    return id ? String(id) : null;
+  }
+
+  function withoutToken(user) {
+    if (!user || !('token' in user)) return user;
+    var copy = Object.assign({}, user);
+    delete copy.token;
+    return copy;
   }
 
   function getCurrentUser() {
-    try {
-      var json = localStorage.getItem(USER_KEY);
-      if (json) {
-        var parsed = JSON.parse(json);
-        if (parsed && parsed.id) return parsed;
-      }
-    } catch (e) {}
-    var fromCookie = readSessionCookie();
-    if (fromCookie && fromCookie.id) {
+    var id = signedInId();
+    if (!id) return null;
+    var shared = readSessionCookie();
+    if (shared && String(shared.id) !== id) shared = null;
+    if (!IS_APP) return shared;
+    var stored = readStoredUser();
+    if (stored && String(stored.id) !== id) stored = null;
+    // A profile in the cookie but not here means someone just signed in on www.
+    if (shared && !stored) {
       try {
-        localStorage.setItem(USER_KEY, JSON.stringify(fromCookie));
-      } catch (e2) {}
-      return fromCookie;
+        localStorage.setItem(USER_KEY, JSON.stringify(shared));
+      } catch (e) {}
+      return shared;
     }
-    return null;
+    return stored;
+  }
+
+  /**
+   * Older builds kept the token in localStorage (www) or in the shared cookie. Trade such a
+   * token for the HttpOnly cookie once, then forget it.
+   */
+  function migrateOldSession() {
+    var shared = readSessionCookie();
+    if (shared && shared.token) writeSessionCookie(shared);
+    if (window.SITES.current !== 'www') return;
+    var old = readStoredUser();
+    try {
+      localStorage.removeItem(USER_KEY);
+      document.cookie = 'strongmanai_session=; Max-Age=0; Path=/';
+    } catch (e) {}
+    var oldToken = (old && old.token) || (shared && shared.token);
+    if (!oldToken || signedInId()) return;
+    fetch(API_BASE + '/users/session', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + oldToken }
+    })
+      .then(function (res) {
+        if (!res.ok) return;
+        return res.json().then(function (body) {
+          setCurrentUser(mergeServerUser(withoutToken(old || shared), body));
+          var path = window.location.pathname.replace(/\/$/, '') || '/';
+          if (path === '/' || path === '/login') window.location.replace(resolvePostAuthPath());
+        });
+      })
+      .catch(function () {});
+  }
+
+  /** The app renews the HttpOnly cookie about once a day, so active people stay signed in. */
+  var RENEWED_KEY = 'strongmanai_session_renewed';
+  function renewSession() {
+    if (!IS_APP || !isLoggedIn()) return;
+    try {
+      if (Date.now() - Number(localStorage.getItem(RENEWED_KEY) || 0) < 24 * 60 * 60 * 1000) return;
+      localStorage.setItem(RENEWED_KEY, String(Date.now()));
+    } catch (e) {}
+    apiPost('/users/session', {}).catch(function () {});
   }
 
   var BADGES_STORE_KEY = 'strongman_user_badges_v1';
@@ -129,44 +155,43 @@
     } catch (e) {}
   }
 
+  /** Only the API can remove the HttpOnly token cookie. Resolves once it has (or after 4 s). */
   function clearServerSession() {
-    try {
-      fetch(API_BASE + '/users/logout', {
-        method: 'POST',
-        credentials: 'include',
-        headers: authHeaders()
-      }).catch(function () {});
-    } catch (e) {}
+    var request = fetch(API_BASE + '/users/logout', {
+      method: 'POST',
+      credentials: 'include',
+      keepalive: true,
+      headers: authHeaders()
+    }).catch(function () {});
+    return Promise.race([request, new Promise(function (r) { setTimeout(r, 4000); })]);
   }
 
+  var loggingOut = false;
   function logoutUser() {
+    if (loggingOut) return;
+    loggingOut = true;
     if (window.StrongmanPush && typeof window.StrongmanPush.unsubscribe === 'function') {
       window.StrongmanPush.unsubscribe().catch(function () {});
     }
-    setCurrentUser(null);
-    try {
-      window.location.replace('/login');
-    } catch (e) {
-      window.location.href = '/login';
-    }
+    var cleared = setCurrentUser(null);
+    var leave = function () { window.location.replace(window.SITES.www + '/login'); };
+    cleared.then(leave, leave);
   }
 
   function setCurrentUser(user, opts) {
     opts = opts || {};
+    var cleared = Promise.resolve();
+    user = withoutToken(user);
     if (user) {
-      try {
-        var prev = getCurrentUser();
-        if (prev && prev.token && !user.token && prev.id === user.id) {
-          user = Object.assign({}, user, { token: prev.token });
-        }
-      } catch (e) {}
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      if (IS_APP) localStorage.setItem(USER_KEY, JSON.stringify(user));
       writeSessionCookie(user);
       if (user.id) ensureJoinPlatformBadge(user.id);
     } else {
       localStorage.removeItem(USER_KEY);
       clearSessionCookie();
-      clearServerSession();
+      // Signed out on every site at once; the API then drops the token cookie.
+      window.SITES.writeCookie(SIGNED_IN_COOKIE, '', 0);
+      cleared = clearServerSession();
     }
     if (window.UserAvatar && typeof window.UserAvatar.syncAll === 'function') {
       window.UserAvatar.syncAll();
@@ -179,6 +204,7 @@
         window.dispatchEvent(new CustomEvent('strongman:user-updated'));
       } catch (eUserEvt) {}
     }
+    return cleared;
   }
 
   var profileRefreshInflight = null;
@@ -186,7 +212,6 @@
   function mergeServerUser(local, server) {
     if (!local || !server) return server || local;
     var merged = Object.assign({}, local, server);
-    if (local.token) merged.token = local.token;
     if (local.lastSeenVersion && !server.lastSeenVersion) {
       merged.lastSeenVersion = local.lastSeenVersion;
     }
@@ -232,15 +257,9 @@
     return profileRefreshInflight;
   }
 
+  /** No Authorization header: the HttpOnly cookie carries the session. */
   function authHeaders() {
-    var h = { 'Content-Type': 'application/json' };
-    try {
-      var u = getCurrentUser();
-      if (u && u.token) {
-        h.Authorization = 'Bearer ' + u.token;
-      }
-    } catch (e) {}
-    return h;
+    return { 'Content-Type': 'application/json' };
   }
 
   function fetchOpts(method, body) {
@@ -255,25 +274,33 @@
     return opts;
   }
 
+  /** In the app, a 401 means the session cookie expired or was revoked: sign out everywhere. */
+  function send(path, opts) {
+    return fetch(API_BASE + path, opts).then(function (res) {
+      if (res.status === 401 && IS_APP && isLoggedIn()) logoutUser();
+      return res;
+    });
+  }
+
   function apiGet(path) {
-    return fetch(API_BASE + path, fetchOpts('GET'));
+    return send(path, fetchOpts('GET'));
   }
 
   function apiPost(path, body) {
-    return fetch(API_BASE + path, fetchOpts('POST', body));
+    return send(path, fetchOpts('POST', body));
   }
 
   function apiPut(path, body) {
-    return fetch(API_BASE + path, fetchOpts('PUT', body));
+    return send(path, fetchOpts('PUT', body));
   }
 
   function apiDelete(path) {
-    return fetch(API_BASE + path, fetchOpts('DELETE'));
+    return send(path, fetchOpts('DELETE'));
   }
 
   function isLoggedIn() {
     var u = getCurrentUser();
-    return !!(u && u.id && u.token);
+    return !!(u && u.id != null);
   }
 
   function needsProfileInit(user) {
@@ -283,22 +310,12 @@
     return true;
   }
 
-  function currentAppVersion() {
-    return (window.VERSION_CATALOG && window.VERSION_CATALOG.current) || 'v1.3';
-  }
-
-  function needsCatchup(user) {
-    if (!user) return false;
-    if (needsProfileInit(user)) return false;
-    var seen = user.lastSeenVersion ? String(user.lastSeenVersion).trim() : '';
-    return seen !== currentAppVersion();
-  }
-
-  function resolvePostAuthPath(user, nextPath) {
-    if (nextPath) return nextPath;
-    if (needsProfileInit(user)) return '/init';
-    if (needsCatchup(user)) return '/catchup';
-    return '/home';
+  /**
+   * After signing in, people always land on the app's home address. Nothing about the
+   * account goes in the URL: the app reads the session from the shared cookie.
+   */
+  function resolvePostAuthPath() {
+    return window.SITES.app + '/';
   }
 
   window.API_BASE = API_BASE;
@@ -306,7 +323,6 @@
   window.setCurrentUser = setCurrentUser;
   window.isLoggedIn = isLoggedIn;
   window.needsProfileInit = needsProfileInit;
-  window.needsCatchup = needsCatchup;
   window.resolvePostAuthPath = resolvePostAuthPath;
   window.apiGet = apiGet;
   window.apiPost = apiPost;
@@ -316,13 +332,8 @@
   window.strongmanLogout = logoutUser;
   window.refreshCurrentUserFromServer = refreshCurrentUserFromServer;
 
-  (function loadPwaClient() {
-    if (typeof document === 'undefined') return;
-    if (document.querySelector('script[data-strongman-pwa="1"]')) return;
-    var s = document.createElement('script');
-    s.src = '/shared/pwa-client.js';
-    s.defer = true;
-    s.setAttribute('data-strongman-pwa', '1');
-    document.head.appendChild(s);
-  })();
+  migrateOldSession();
+  // Opening the app keeps the shared cookies fresh.
+  if (IS_APP) writeSessionCookie(getCurrentUser());
+  renewSession();
 })();

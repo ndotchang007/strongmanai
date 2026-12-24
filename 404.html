@@ -2,12 +2,8 @@
 <html lang="en" data-marketing="1">
 <head>
     <meta charset="UTF-8">
-    <script src="/shared/gh-pages-routes.js"></script>
-    <script>
-      if (window.StrongmanGhPages && window.StrongmanGhPages.route404()) {
-        document.documentElement.className = 'gh-pages-routing';
-      }
-    </script>
+    <script src="/shared/sites.js" data-site="www"></script>
+    <script src="/js/routes.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page not found – Strongman AI</title>
     <link rel="icon" type="image/png" href="/assets/logo.png">
@@ -18,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="/shared/theme.js"></script>
     <link rel="stylesheet" href="/css/marketing-nav.css">
-    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/about.css">
     <link rel="stylesheet" href="/css/cookie-consent.css">
     <style>
         .not-found-main {
@@ -54,7 +50,7 @@
             align-items: center;
             justify-content: center;
             padding: 0.75rem 1.35rem;
-            border-radius: var(--radius-full);
+            border-radius: 999px;
             background: var(--accent);
             color: #111;
             font-weight: 600;
@@ -74,7 +70,7 @@
       Strongman AI
     </a>
     <div class="mkt-nav-right">
-      <a href="/blog">Blog</a>
+      <a href="https://blog.strongmanai.com/">Blog</a>
       <a href="/login">Login</a>
       <a href="/#pricing">Pricing</a>
       <a class="mkt-btn" href="/signup">Start free</a>
@@ -85,7 +81,7 @@
   </div>
 </header>
 <div class="mkt-panel" id="mkt-panel">
-  <a href="/blog">Blog</a>
+  <a href="https://blog.strongmanai.com/">Blog</a>
   <a href="/login">Login</a>
   <a href="/#pricing">Pricing</a>
   <a class="mkt-btn" href="/signup">Start free</a>

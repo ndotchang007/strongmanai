@@ -188,18 +188,6 @@
     }
   }
 
-  /** Internal path only — avoids open redirects. */
-  function readSafeNextPath() {
-    try {
-      var q = new URLSearchParams(window.location.search);
-      var n = q.get('next');
-      if (n && n.charAt(0) === '/' && n.indexOf('//') !== 0) {
-        return n;
-      }
-    } catch (e) {}
-    return null;
-  }
-
   function goLogin() {
     hideLoginError();
     hideSignupError();
@@ -241,10 +229,7 @@
 
   if (typeof window.isLoggedIn === 'function' && window.isLoggedIn()) {
     var u = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
-    window.location.href =
-      typeof window.resolvePostAuthPath === 'function'
-        ? window.resolvePostAuthPath(u, readSafeNextPath())
-        : readSafeNextPath() || '/home';
+    window.location.href = window.resolvePostAuthPath();
   }
 
   if (loginForm) {
@@ -261,7 +246,7 @@
         return;
       }
 
-      var body = { email: credential, password: password };
+      var body = { email: credential, password: password, session: 'cookie' };
 
       if (loginSubmit) loginSubmit.disabled = true;
 
@@ -271,10 +256,7 @@
           return res.json().then(function (data) {
             if (res.ok) {
               window.setCurrentUser(data);
-              window.location.href =
-                typeof window.resolvePostAuthPath === 'function'
-                  ? window.resolvePostAuthPath(data, readSafeNextPath())
-                  : readSafeNextPath() || '/home';
+              window.location.href = window.resolvePostAuthPath();
             } else {
               if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
                 showLoginError(data.error || 'Please verify your email before signing in.');

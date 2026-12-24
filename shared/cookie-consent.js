@@ -1,21 +1,15 @@
 /**
- * Small cookie consent bar for the marketing landing page.
+ * Small cookie consent bar. The choice is shared by all Strongman AI sites (needs sites.js first).
  */
 (function () {
   var CONSENT_KEY = 'strongmanai_cookie_consent';
 
   function hasConsent() {
-    try {
-      return localStorage.getItem(CONSENT_KEY) === '1';
-    } catch (e) {
-      return false;
-    }
+    return window.SITES.readCookie(CONSENT_KEY) === '1';
   }
 
   function setConsent() {
-    try {
-      localStorage.setItem(CONSENT_KEY, '1');
-    } catch (e) {}
+    window.SITES.writeCookie(CONSENT_KEY, '1', 365 * 24 * 60 * 60);
   }
 
   function mountBanner() {
@@ -34,7 +28,7 @@
       '<div class="cookie-consent-inner">' +
       '<p class="cookie-consent-text">' +
       'We use cookies to keep you signed in and remember your preferences. ' +
-      '<a href="/legal" class="cookie-consent-link">Learn more</a>' +
+      '<a href="' + window.SITES.www + '/legal" class="cookie-consent-link">Learn more</a>' +
       '</p>' +
       '<button type="button" class="cookie-consent-accept" id="cookie-consent-accept">Accept</button>' +
       '</div>';
