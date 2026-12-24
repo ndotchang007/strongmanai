@@ -246,7 +246,7 @@
         return;
       }
 
-      var body = { email: credential, password: password };
+      var body = { email: credential, password: password, session: 'cookie' };
 
       if (loginSubmit) loginSubmit.disabled = true;
 
