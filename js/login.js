@@ -324,8 +324,14 @@
         return;
       }
 
-      if (!/^[A-Za-z0-9_]{2,32}$/.test(username)) {
-        showSignupError('Username must be 2–32 characters: letters, numbers, and underscores only.');
+      if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) {
+        showSignupError('Username must be 3–32 characters: letters, numbers, and underscores only.');
+        return;
+      }
+
+      // The server also turns away usernames that pass for staff ("admin", "support", ...) and says so.
+      if (password.length < 8 || password.length > 128) {
+        showSignupError('Password must be 8–128 characters.');
         return;
       }
 
